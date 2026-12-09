@@ -39,6 +39,7 @@ export interface ChunkData {
   groundTiles: number[][];
   waterTiles: number[][];
   dirtTiles: number[][];
+  walkable?: Uint8Array;
   props: PropData[];
 }
 

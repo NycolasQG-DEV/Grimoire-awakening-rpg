@@ -1,0 +1,12 @@
+- generic [ref=f1e47]:
+  - generic:
+    - region "Status do jogador" [ref=f1e50]:
+      - generic [ref=f1e51]:
+        - generic [ref=f1e52]: NÍV. 1
+        - generic [ref=f1e53]: EXP 0/100
+      - generic [ref=f1e54]: HP
+      - generic [ref=f1e58]: ST
+    - region "Hotbar" [ref=f1e62]:
+      - button "Selecionar soco, tecla 1" [ref=f1e64] [cursor=pointer]:
+        - generic [ref=f1e65]: "1"
+    - generic: Botão direito gira câmera · WASD · SHIFT correr · Q esquiva · 1 golpes

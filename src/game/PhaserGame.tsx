@@ -26,6 +26,7 @@ export const PhaserGame: React.FC = () => {
     };
 
     gameRef.current = new Phaser.Game(config);
+    gameRef.current.canvas.tabIndex = 0;
     (window as any).__PHASER_GAME__ = gameRef.current;
 
     return () => {

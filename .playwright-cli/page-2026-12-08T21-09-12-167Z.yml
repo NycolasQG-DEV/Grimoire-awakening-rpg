@@ -1,0 +1,41 @@
+- main "Criação do personagem" [ref=f2e3]:
+  - generic [ref=f2e4]:
+    - generic [ref=f2e5]:
+      - generic [ref=f2e6]: ✦
+      - generic [ref=f2e7]:
+        - text: ESQUADRÃO DOS CAVALEIROS MÁGICOS
+        - heading "SEU AVENTUREIRO" [level=1] [ref=f2e8]
+    - generic [ref=f2e9]:
+      - generic [ref=f2e10]:
+        - generic "Prévia do personagem" [ref=f2e11]
+        - generic [ref=f2e12]: ROUPA DE INICIANTE
+      - generic [ref=f2e13]:
+        - group "APRESENTAÇÃO" [ref=f2e14]:
+          - generic [ref=f2e16]:
+            - button "MASC." [ref=f2e17]
+            - button "FEM." [ref=f2e18]
+        - group "PELE" [ref=f2e19]:
+          - generic [ref=f2e21]:
+            - 'button "pele #f2c7a5" [ref=f2e22] [cursor=pointer]'
+            - 'button "pele #e8aa83" [ref=f2e23] [cursor=pointer]'
+            - 'button "pele #bd7958" [ref=f2e24] [cursor=pointer]'
+            - 'button "pele #80503d" [pressed] [ref=f2e25] [cursor=pointer]'
+            - 'button "pele #51362e" [ref=f2e26] [cursor=pointer]'
+        - group "CABELO" [ref=f2e27]:
+          - generic [ref=f2e29]:
+            - 'button "cabelo #302b2b" [ref=f2e30] [cursor=pointer]'
+            - 'button "cabelo #49302e" [ref=f2e31] [cursor=pointer]'
+            - 'button "cabelo #b87536" [ref=f2e32] [cursor=pointer]'
+            - 'button "cabelo #d8c778" [ref=f2e33] [cursor=pointer]'
+            - 'button "cabelo #9b3542" [pressed] [ref=f2e34] [cursor=pointer]'
+            - 'button "cabelo #5574c8" [ref=f2e35] [cursor=pointer]'
+        - group "OLHOS" [ref=f2e36]:
+          - generic [ref=f2e38]:
+            - 'button "olhos #3a79c2" [ref=f2e39] [cursor=pointer]'
+            - 'button "olhos #4d9d72" [active] [pressed] [ref=f2e40] [cursor=pointer]'
+            - 'button "olhos #8a6036" [ref=f2e41] [cursor=pointer]'
+            - 'button "olhos #7361b8" [ref=f2e42] [cursor=pointer]'
+            - 'button "olhos #4b4b50" [ref=f2e43] [cursor=pointer]'
+    - generic [ref=f2e44]:
+      - generic [ref=f2e45]: PERSONALIZE SUA JORNADA
+      - button "ENTRAR NO REINO ▶" [ref=f2e46] [cursor=pointer]

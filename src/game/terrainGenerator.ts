@@ -2,16 +2,16 @@
 //  Gerador de Terreno Procedural — Biomas, Lagos, Lagoas, Rios e Riachos
 // ============================================================
 
-import { PerlinNoise2D } from './noise';
-import { TILE_SIZE, CHUNK_SIZE, WORLD_SIZE } from '../types/game';
-import type { TerrainConfig, ChunkData, PropData, PropType } from '../types/game';
-import { BIOMES, type BiomeId, type FloorMaterial } from './config/biomes';
+import { PerlinNoise2D } from './noise.ts';
+import { TILE_SIZE, CHUNK_SIZE, WORLD_SIZE } from '../types/game.ts';
+import type { TerrainConfig, ChunkData, PropData, PropType } from '../types/game.ts';
+import { BIOMES, type BiomeId, type FloorMaterial } from './config/biomes.ts';
 import {
   FLOOR_GID_BASE,
   floorAtlasTileIndex,
   floorSheetGid,
   waterSheetGid,
-} from './config/tileset-map';
+} from './config/tileset-map.ts';
 import {
   getGrassDirtOverlayAutotile,
   getSandTransitionAutotile,
@@ -19,8 +19,8 @@ import {
   getStoneTransitionAutotile,
   getWaterCoastAutotile,
   type CoastType,
-} from './autotile';
-import { chooseTreeSpeciesFromWeights } from './config/treeSpeciesByBiome';
+} from './autotile.ts';
+import { chooseTreeSpeciesFromWeights } from './config/treeSpeciesByBiome.ts';
 
 export interface WorldSample {
   elevation: number;
@@ -51,6 +51,7 @@ export class TerrainGenerator {
   private forestNoise: PerlinNoise2D;
   private clearingNoise: PerlinNoise2D;
   private propNoise: PerlinNoise2D;
+  private chunkCache = new Map<string, ChunkData>();
   private config: TerrainConfig;
 
   constructor(config: TerrainConfig) {
@@ -75,6 +76,7 @@ export class TerrainGenerator {
 
   public reseed(seed: number): void {
     this.config.seed = seed;
+    this.chunkCache.clear();
     this.continentNoise.reseed(seed);
     this.lakeNoise.reseed(seed + 1111);
     this.pondNoise.reseed(seed + 1555);
@@ -356,6 +358,20 @@ export class TerrainGenerator {
     return { x: this.spawnTileX, y: this.spawnTileY };
   }
 
+  /** Verifica se o tile é transitável (terra firme). */
+  public isWalkable(wx: number, wy: number): boolean {
+    if (wx < 0 || wy < 0 || wx >= WORLD_SIZE || wy >= WORLD_SIZE) return false;
+    const cx = Math.floor(wx / CHUNK_SIZE);
+    const cy = Math.floor(wy / CHUNK_SIZE);
+    const cached = this.chunkCache.get(`${cx},${cy}`);
+    if (cached?.walkable) {
+      const lx = wx - cx * CHUNK_SIZE;
+      const ly = wy - cy * CHUNK_SIZE;
+      return cached.walkable[ly * CHUNK_SIZE + lx] === 1;
+    }
+    return this.isLand(wx, wy);
+  }
+
 
   /**
    * Candidato global Poisson-Disc para árvores.
@@ -437,9 +453,14 @@ export class TerrainGenerator {
    * Gera um chunk completo com solo com transição suave de cor, árvores orgânicas e props harmonizados.
    */
   public generateChunk(cx: number, cy: number): ChunkData {
+    const cacheKey = `${cx},${cy}`;
+    const cached = this.chunkCache.get(cacheKey);
+    if (cached) return cached;
+
     const groundTiles: number[][] = [];
     const waterTiles: number[][] = [];
     const dirtTiles: number[][] = [];
+    const walkable = new Uint8Array(CHUNK_SIZE * CHUNK_SIZE);
     const props: PropData[] = [];
 
     const startX = cx * CHUNK_SIZE;
@@ -451,19 +472,39 @@ export class TerrainGenerator {
     const materialCache: (FloorMaterial | null)[][] = [];
     const biomeCache: BiomeId[][] = [];
 
+    // 1. Amostra land em toda a grade de cache
     for (let ly = -CACHE_MARGIN; ly < CHUNK_SIZE + CACHE_MARGIN; ly++) {
       const cy = ly + CACHE_MARGIN;
       landCache[cy] = [];
+      for (let lx = -CACHE_MARGIN; lx < CHUNK_SIZE + CACHE_MARGIN; lx++) {
+        const cx = lx + CACHE_MARGIN;
+        landCache[cy][cx] = this.isLand(startX + lx, startY + ly);
+      }
+    }
+
+    // 2. Amostra clima usando landCache diretamente (sem chamadas Perlin redundantes!)
+    for (let ly = -CACHE_MARGIN; ly < CHUNK_SIZE + CACHE_MARGIN; ly++) {
+      const cy = ly + CACHE_MARGIN;
       materialCache[cy] = [];
       biomeCache[cy] = [];
       for (let lx = -CACHE_MARGIN; lx < CHUNK_SIZE + CACHE_MARGIN; lx++) {
         const cx = lx + CACHE_MARGIN;
         const wx = startX + lx;
         const wy = startY + ly;
-        const land = this.isLand(wx, wy);
-        landCache[cy][cx] = land;
+        const land = landCache[cy][cx];
+
         if (land) {
-          const sample = this.sampleWorld(wx, wy, true);
+          // Verifica se está perto da água diretamente em landCache (raio 2 tiles)
+          let nearWater = false;
+          if (cy >= 2 && cy < CHUNK_SIZE + CACHE_MARGIN * 2 - 2 && cx >= 2 && cx < CHUNK_SIZE + CACHE_MARGIN * 2 - 2) {
+            for (let dy = -2; dy <= 2 && !nearWater; dy++) {
+              for (let dx = -2; dx <= 2; dx++) {
+                if (!landCache[cy + dy][cx + dx]) { nearWater = true; break; }
+              }
+            }
+          }
+
+          const sample = this.sampleWorld(wx, wy, true, nearWater);
           const mat = this.isSpawnDirt(wx, wy) ? 'earth' : (BIOMES[sample.biome].floorMaterial ?? 'grass');
           materialCache[cy][cx] = mat;
           biomeCache[cy][cx] = sample.biome;
@@ -495,6 +536,8 @@ export class TerrainGenerator {
         const neLand = landCache[cacheY - 1][cacheX + 1];
         const swLand = landCache[cacheY + 1][cacheX - 1];
         const seLand = landCache[cacheY + 1][cacheX + 1];
+
+        walkable[ly * CHUNK_SIZE + lx] = land ? 1 : 0;
 
         const latitude = Math.abs((wy / WORLD_SIZE) - 0.5) * 2;
         const rawTemperature = 0.78 - latitude * 0.64 + (this.temperatureNoise.fbm(wx * 0.0008, wy * 0.0008, 3) - 0.5) * 0.18;
@@ -657,10 +700,9 @@ export class TerrainGenerator {
     }
 
     // ─── 2. ÁRVORES POISSON-DISC GLOBAL ───────────────────────────────────────
-    // S_TREE maior = células mais largas = jitter mais orgânico e espaçamento variado
-    // MIN_TREE_DIST menor que S_TREE permite variação real de densidade
-    const S_TREE = 112;
-    const MIN_TREE_DIST = 78;
+    // S_TREE maior = células mais largas = árvores Size 04 com espaçamento imponente
+    const S_TREE = 136;
+    const MIN_TREE_DIST = 96;
 
     const minWorldPxX = startX * TILE_SIZE;
     const maxWorldPxX = (startX + CHUNK_SIZE) * TILE_SIZE;
@@ -747,7 +789,7 @@ export class TerrainGenerator {
         for (const t of survivingTrees) {
           const dx = px - t.x;
           const dy = py - t.y;
-          if (dx * dx + dy * dy < 44 * 44) { tooCloseToTree = true; break; }
+          if (dx * dx + dy * dy < 56 * 56) { tooCloseToTree = true; break; }
         }
         if (tooCloseToTree) continue;
 
@@ -852,6 +894,12 @@ export class TerrainGenerator {
       }
     }
 
-    return { cx, cy, groundTiles, waterTiles, dirtTiles, props };
+    const result: ChunkData = { cx, cy, groundTiles, waterTiles, dirtTiles, walkable, props };
+    this.chunkCache.set(cacheKey, result);
+    if (this.chunkCache.size > 250) {
+      const oldestKey = this.chunkCache.keys().next().value;
+      if (oldestKey) this.chunkCache.delete(oldestKey);
+    }
+    return result;
   }
 }

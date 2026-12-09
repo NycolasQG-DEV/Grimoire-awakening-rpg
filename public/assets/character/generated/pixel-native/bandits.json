@@ -1,0 +1,327 @@
+{
+  "schema": "blackclover.native-pixel-crops.v2",
+  "source": "C:/Users/Nycolas/Downloads/projeto-blackclover-corrigido (atual)/public/assets/character/source/pixel-native/bandit-pixelart.png",
+  "sourceSize": [
+    256,
+    144
+  ],
+  "sheet": "bandits.png",
+  "sheetSize": [
+    288,
+    144
+  ],
+  "frameSize": [
+    36,
+    72
+  ],
+  "groundLine": 70,
+  "grid": {
+    "columns": 8,
+    "rows": 2
+  },
+  "directions": [
+    "south",
+    "south-west",
+    "west",
+    "north-west",
+    "north",
+    "north-east",
+    "east",
+    "south-east"
+  ],
+  "rowLabels": [
+    "male",
+    "female"
+  ],
+  "artChanges": "none; extracted by sprite bounds and centered on shared ground anchor",
+  "frames": [
+    {
+      "row": 0,
+      "rowLabel": "male",
+      "column": 0,
+      "direction": "south",
+      "sourceCrop": [
+        6,
+        7,
+        34,
+        70
+      ],
+      "visibleBounds": [
+        4,
+        7,
+        32,
+        70
+      ]
+    },
+    {
+      "row": 0,
+      "rowLabel": "male",
+      "column": 1,
+      "direction": "south-west",
+      "sourceCrop": [
+        43,
+        7,
+        69,
+        70
+      ],
+      "visibleBounds": [
+        5,
+        7,
+        31,
+        70
+      ]
+    },
+    {
+      "row": 0,
+      "rowLabel": "male",
+      "column": 2,
+      "direction": "west",
+      "sourceCrop": [
+        75,
+        7,
+        98,
+        70
+      ],
+      "visibleBounds": [
+        6,
+        7,
+        29,
+        70
+      ]
+    },
+    {
+      "row": 0,
+      "rowLabel": "male",
+      "column": 3,
+      "direction": "north-west",
+      "sourceCrop": [
+        101,
+        7,
+        127,
+        70
+      ],
+      "visibleBounds": [
+        5,
+        7,
+        31,
+        70
+      ]
+    },
+    {
+      "row": 0,
+      "rowLabel": "male",
+      "column": 4,
+      "direction": "north",
+      "sourceCrop": [
+        132,
+        7,
+        160,
+        70
+      ],
+      "visibleBounds": [
+        4,
+        7,
+        32,
+        70
+      ]
+    },
+    {
+      "row": 0,
+      "rowLabel": "male",
+      "column": 5,
+      "direction": "north-east",
+      "sourceCrop": [
+        165,
+        7,
+        191,
+        70
+      ],
+      "visibleBounds": [
+        5,
+        7,
+        31,
+        70
+      ]
+    },
+    {
+      "row": 0,
+      "rowLabel": "male",
+      "column": 6,
+      "direction": "east",
+      "sourceCrop": [
+        195,
+        7,
+        218,
+        70
+      ],
+      "visibleBounds": [
+        8,
+        7,
+        31,
+        70
+      ]
+    },
+    {
+      "row": 0,
+      "rowLabel": "male",
+      "column": 7,
+      "direction": "south-east",
+      "sourceCrop": [
+        224,
+        7,
+        250,
+        70
+      ],
+      "visibleBounds": [
+        5,
+        7,
+        31,
+        70
+      ]
+    },
+    {
+      "row": 1,
+      "rowLabel": "female",
+      "column": 0,
+      "direction": "south",
+      "sourceCrop": [
+        6,
+        81,
+        34,
+        142
+      ],
+      "visibleBounds": [
+        4,
+        9,
+        32,
+        70
+      ]
+    },
+    {
+      "row": 1,
+      "rowLabel": "female",
+      "column": 1,
+      "direction": "south-west",
+      "sourceCrop": [
+        44,
+        81,
+        68,
+        142
+      ],
+      "visibleBounds": [
+        6,
+        9,
+        30,
+        70
+      ]
+    },
+    {
+      "row": 1,
+      "rowLabel": "female",
+      "column": 2,
+      "direction": "west",
+      "sourceCrop": [
+        75,
+        81,
+        98,
+        142
+      ],
+      "visibleBounds": [
+        6,
+        9,
+        29,
+        70
+      ]
+    },
+    {
+      "row": 1,
+      "rowLabel": "female",
+      "column": 3,
+      "direction": "north-west",
+      "sourceCrop": [
+        102,
+        81,
+        126,
+        142
+      ],
+      "visibleBounds": [
+        6,
+        9,
+        30,
+        70
+      ]
+    },
+    {
+      "row": 1,
+      "rowLabel": "female",
+      "column": 4,
+      "direction": "north",
+      "sourceCrop": [
+        132,
+        81,
+        160,
+        142
+      ],
+      "visibleBounds": [
+        4,
+        9,
+        32,
+        70
+      ]
+    },
+    {
+      "row": 1,
+      "rowLabel": "female",
+      "column": 5,
+      "direction": "north-east",
+      "sourceCrop": [
+        166,
+        81,
+        191,
+        142
+      ],
+      "visibleBounds": [
+        6,
+        9,
+        31,
+        70
+      ]
+    },
+    {
+      "row": 1,
+      "rowLabel": "female",
+      "column": 6,
+      "direction": "east",
+      "sourceCrop": [
+        194,
+        81,
+        217,
+        142
+      ],
+      "visibleBounds": [
+        6,
+        9,
+        29,
+        70
+      ]
+    },
+    {
+      "row": 1,
+      "rowLabel": "female",
+      "column": 7,
+      "direction": "south-east",
+      "sourceCrop": [
+        225,
+        81,
+        249,
+        142
+      ],
+      "visibleBounds": [
+        6,
+        9,
+        30,
+        70
+      ]
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 2,
+  "provider": "google",
+  "kind": "image",
+  "route": "antigravity-cli",
+  "requestedModel": "agy-image_gen",
+  "options": {
+    "tool": "image_gen"
+  },
+  "promptSha256": "a7d052e2825b8c990aff71338637eaab7266e31e574c5f4dd1cdf2475422e190",
+  "fingerprint": "ae706b4528c686589b45bf6c8cec710ce592b38ec3c312181683d53adc433366",
+  "estimate": {
+    "usd": 0.0,
+    "currency": "USD",
+    "pricesVersion": "2026-10-06",
+    "items": [],
+    "basis": "subscription quota call: no per-call USD price; counted by call caps"
+  },
+  "consent": {
+    "provider": "google",
+    "model": "agy-image_gen",
+    "calls": 1,
+    "estimateUsd": 0.0,
+    "route": "antigravity-cli",
+    "quota": true,
+    "account": "the user's own Antigravity sign-in",
+    "note": "uses the subscription quota of that sign-in, never API credit"
+  },
+  "artSource": "host_image",
+  "execution": "execute",
+  "status": "done",
+  "outputDir": "../../public/assets/character/avatar-source",
+  "receipt": {
+    "startedAt": "2026-12-08T20:27:41.516Z",
+    "submittedAt": "2026-12-08T20:27:41.523Z",
+    "completedAt": "2026-12-08T20:29:46.268Z",
+    "wallMs": 124752,
+    "providerMs": 124563,
+    "attempt": 1,
+    "purpose": "route_media image",
+    "toolVersion": "cli_media/0.7.0",
+    "outcomeCode": "ok"
+  },
+  "ledger": {
+    "projectDir": "../..",
+    "reservationId": "4f8de74be63b4d19beb971e9333a20ab",
+    "status": "done"
+  },
+  "cliRun": {
+    "tool": "agy",
+    "runId": "16b27e5f52e84f0abf84580b0a870ae3",
+    "cwd": "public/assets/character/.avatar-source.forge-cli-16b27e5f52e8-382c89fb",
+    "startedAt": "2026-12-08T20:27:41.516Z",
+    "version": "1.5.26",
+    "versionText": "1.5.26",
+    "recipe": "agy-stream-image/1",
+    "home": "AGY_HOME",
+    "verifiedBefore": false,
+    "conversationId": "9edd56de-6f0e-41db-ad65-78bb92c47eec",
+    "conversations": [
+      "106a2fa2-b906-45c2-b65a-9af801369cbc"
+    ],
+    "sourceRel": "brain/9edd56de-6f0e-41db-ad65-78bb92c47eec/adventurer_sprite_sheet_8dir_final_1796761764956.jpg"
+  },
+  "adoption": {
+    "method": "native-run-folder",
+    "source": "AGY_HOME/brain/9edd56de-6f0e-41db-ad65-78bb92c47eec/adventurer_sprite_sheet_8dir_final_1796761764956.jpg",
+    "sourceSha256": "2f42341029442a1419e72e6a1b89b8a74c92218f3f698a1ee2eb3207c276cc27",
+    "sourceMtime": "2026-12-08T20:29:24Z",
+    "freshAfter": "2026-12-08T20:27:41.526Z",
+    "checks": [
+      "inside AGY_HOME/brain/<conversation>/ or the run folder",
+      "no symlink or junction",
+      "regular file of a sane size",
+      "newer than the run",
+      "magic bytes",
+      "decodes",
+      "named in the agent's answer, else the newest image of the run",
+      "not a reference image",
+      "PNG (converted when agy saved another format)",
+      "exclusive copy with matching sha256"
+    ],
+    "finalAnswerNamesFile": true,
+    "locatedBy": "answer",
+    "converted": {
+      "from": "JPEG",
+      "to": "PNG",
+      "sourceBytes": 510228,
+      "sourceSize": [
+        756,
+        1344
+      ]
+    }
+  },
+  "artifact": {
+    "path": "../../public/assets/character/avatar-source/generated.png",
+    "sha256": "cff2fe172c6ff0e80c5a1842984d3a32201829a24b3cb1bac5e3128189b843d2",
+    "bytes": 909681,
+    "format": "PNG",
+    "size": [
+      756,
+      1344
+    ]
+  }
+}

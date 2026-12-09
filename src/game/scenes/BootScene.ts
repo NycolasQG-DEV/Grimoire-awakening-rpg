@@ -1,6 +1,25 @@
 import Phaser from 'phaser';
 import { BIOMES } from '../config/biomes';
 import { FLOOR_SOURCE_TILES, FLOOR_VARIANT_COUNT, LAND_BIOME_ORDER, TILESET_TILE_SIZE } from '../config/tileset-map';
+import { CHARACTER_FRAME_HEIGHT, CHARACTER_FRAME_WIDTH } from '../systems/characterSpriteRegistration';
+
+const SCENERY_ASSET_KEYS = [
+  'bush-dry',
+  'bush',
+  'rock-gray',
+  'rock-small',
+  'rock',
+  'tree-brown-pine',
+  'tree-dark',
+  'tree-dry',
+  'tree-frost-pine',
+  'tree-green',
+  'tree-orange',
+  'tree-pine',
+  'tree-red-pine',
+  'tree-sapling',
+  'tree-yellow',
+] as const;
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -10,35 +29,17 @@ export class BootScene extends Phaser.Scene {
   preload(): void {
     this.load.image('water-tiles', '/assets/tilesets/Water_tiles.png');
     this.load.image('floor-tiles', '/assets/tilesets/Floors_Tiles.png');
+    for (const key of SCENERY_ASSET_KEYS) {
+      this.load.image(key, `/assets/generated/directional-props/${key}.png`);
+    }
 
-    this.load.image('tree-shadow', '/assets/props/tree_shadow.png');
-    this.load.image('shadow-bush', '/assets/props/shadow_bush.png');
-    this.load.image('shadow-rock', '/assets/props/shadow_rock.png');
-
-    // Sprites legados seguros. Os PNGs tree_giant_* não são carregados:
-    // eles incluem duas árvores empilhadas no mesmo arquivo.
-    this.load.image('tree-green', '/assets/generated/trees/tree-green.png');
-    this.load.image('tree-yellow', '/assets/generated/trees/tree-yellow.png');
-    this.load.image('tree-orange', '/assets/generated/trees/tree-orange.png');
-    this.load.image('tree-dark', '/assets/props/tree_dark.png');
-    this.load.image('tree-pine', '/assets/generated/trees/tree-pine.png');
-    this.load.image('tree-frost-pine', '/assets/generated/trees/tree-frost-pine.png');
-    this.load.image('tree-brown-pine', '/assets/generated/trees/tree-brown-pine.png');
-    this.load.image('tree-red-pine', '/assets/generated/trees/tree-red-pine.png');
-    this.load.image('tree-dry', '/assets/generated/trees/tree-dry.png');
-    this.load.image('tree-sapling', '/assets/generated/trees/tree-sapling.png');
-
-    this.load.image('rock', '/assets/props/rock.png');
-    this.load.image('rock-gray', '/assets/props/rock_gray.png');
-    this.load.image('rock-small', '/assets/props/rock_small.png');
-    this.load.image('bush', '/assets/props/bush.png');
-    this.load.image('bush-dry', '/assets/props/vegetation2.png');
-
-    this.load.spritesheet('player', '/assets/character/player.png', {
-      frameWidth: 32,
-      frameHeight: 32,
-    });
-    this.load.image('player-shadow', '/assets/props/shadow_rock.png');
+    this.load.spritesheet('player', '/assets/character/generated/pixel-native/player.png', { frameWidth: CHARACTER_FRAME_WIDTH, frameHeight: CHARACTER_FRAME_HEIGHT });
+    this.load.spritesheet('bandits', '/assets/character/generated/pixel-native/bandits.png', { frameWidth: CHARACTER_FRAME_WIDTH, frameHeight: CHARACTER_FRAME_HEIGHT });
+    this.load.spritesheet('village-leader', '/assets/character/generated/pixel-native/village-leader.png', { frameWidth: CHARACTER_FRAME_WIDTH, frameHeight: CHARACTER_FRAME_HEIGHT });
+    this.load.spritesheet('fx-swing', '/assets/combat/sword-slash.png', { frameWidth: 32, frameHeight: 32 });
+    this.load.spritesheet('fx-impact', '/assets/combat/critical-hit.png', { frameWidth: 32, frameHeight: 32 });
+    this.load.spritesheet('fx-shockwave', '/assets/combat/shockwave.png', { frameWidth: 32, frameHeight: 32 });
+    this.load.spritesheet('fx-ground-slam', '/assets/combat/ground-slam.png', { frameWidth: 32, frameHeight: 32 });
   }
 
   create(): void {

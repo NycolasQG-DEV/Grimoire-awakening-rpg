@@ -1,0 +1,41 @@
+- main "Criação do personagem" [ref=e3]:
+  - generic [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]: ✦
+      - generic [ref=e7]:
+        - text: ESQUADRÃO DOS CAVALEIROS MÁGICOS
+        - heading "SEU AVENTUREIRO" [level=1] [ref=e8]
+    - generic [ref=e9]:
+      - generic [ref=e10]:
+        - generic "Prévia do personagem" [ref=e11]
+        - generic [ref=e12]: ROUPA DE INICIANTE
+      - generic [ref=e13]:
+        - group "APRESENTAÇÃO" [ref=e14]:
+          - generic [ref=e16]:
+            - button "MASC." [ref=e17]
+            - button "FEM." [ref=e18]
+        - group "PELE" [ref=e19]:
+          - generic [ref=e21]:
+            - 'button "pele #f2c7a5" [ref=e22] [cursor=pointer]'
+            - 'button "pele #e8aa83" [pressed] [ref=e23] [cursor=pointer]'
+            - 'button "pele #bd7958" [ref=e24] [cursor=pointer]'
+            - 'button "pele #80503d" [ref=e25] [cursor=pointer]'
+            - 'button "pele #51362e" [ref=e26] [cursor=pointer]'
+        - group "CABELO" [ref=e27]:
+          - generic [ref=e29]:
+            - 'button "cabelo #302b2b" [ref=e30] [cursor=pointer]'
+            - 'button "cabelo #49302e" [pressed] [ref=e31] [cursor=pointer]'
+            - 'button "cabelo #b87536" [ref=e32] [cursor=pointer]'
+            - 'button "cabelo #d8c778" [ref=e33] [cursor=pointer]'
+            - 'button "cabelo #9b3542" [ref=e34] [cursor=pointer]'
+            - 'button "cabelo #5574c8" [ref=e35] [cursor=pointer]'
+        - group "OLHOS" [ref=e36]:
+          - generic [ref=e38]:
+            - 'button "olhos #3a79c2" [pressed] [ref=e39] [cursor=pointer]'
+            - 'button "olhos #4d9d72" [ref=e40] [cursor=pointer]'
+            - 'button "olhos #8a6036" [ref=e41] [cursor=pointer]'
+            - 'button "olhos #7361b8" [ref=e42] [cursor=pointer]'
+            - 'button "olhos #4b4b50" [ref=e43] [cursor=pointer]'
+    - generic [ref=e44]:
+      - generic [ref=e45]: PERSONALIZE SUA JORNADA
+      - button "ENTRAR NO REINO ▶" [ref=e46] [cursor=pointer]

@@ -1,0 +1,582 @@
+{
+  "schema": "generate2dsprite.sheet_qc.v1",
+  "check": "spill",
+  "status": "warn",
+  "method": "8-connected components at alpha > 127 (solid) and > 16 (visible edge) on the raw sheet; a component belongs to the cell holding most of its pixels; cells are forge_core.rounded_grid_boxes; specks are forge_core.alpha_hygiene('both') counts",
+  "notProven": [
+    "Whether an overhang is intended art such as a tail or weapon trail.",
+    "Whether a cell's pose, anatomy or identity is correct; run sheet_qc.py frames and look at the frames.",
+    "That a different crop or slicing method would be safe: only the nominal grid was measured."
+  ],
+  "checks": [
+    {
+      "id": "cross_cell_components",
+      "status": "pass",
+      "value": 0,
+      "threshold": 0,
+      "cells": [],
+      "note": "solid parts crossing a cell line are cut or misassigned when the sheet is sliced"
+    },
+    {
+      "id": "cross_cell_visible",
+      "status": "pass",
+      "value": 0,
+      "threshold": 0,
+      "note": "the same test on the visible edge (alpha > 16)"
+    },
+    {
+      "id": "sheet_edge",
+      "status": "pass",
+      "value": 0,
+      "threshold": 0,
+      "note": "art touching the sheet border was cut by the image edge"
+    },
+    {
+      "id": "empty_cells",
+      "status": "pass",
+      "value": [],
+      "threshold": [],
+      "note": "the first 8 cells must each hold a subject"
+    },
+    {
+      "id": "boundary_band",
+      "status": "pass",
+      "value": 0,
+      "threshold": 0,
+      "note": "solid pixels within 10 px of a cell line; a different crop or rounding can cut them"
+    },
+    {
+      "id": "safe_frame",
+      "status": "warn",
+      "value": 8,
+      "threshold": 0,
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          0,
+          7
+        ]
+      ],
+      "note": "owned art closer than 15% of the cell to its edge; ask for more margin next time"
+    },
+    {
+      "id": "faint_specks",
+      "status": "pass",
+      "value": {
+        "floor_px": 0,
+        "detached_components": 0
+      },
+      "threshold": 0,
+      "note": "alpha haze and detached specks; process removes them with --alpha-hygiene both"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "../../../../public/assets/generated/directional-props/tree-brown-pine.png",
+      "sha256": "94351a4edb75126115ce6f397bdb05bebb9a275a11894d83553d9aa46d726ee3",
+      "bytes": 40189
+    }
+  ],
+  "outputs": [
+    {
+      "path": "spill-overlay.png",
+      "sha256": "182871a8f0077e66734edaffd1353f5692e16062527196b20a1692c38b00657d",
+      "bytes": 38615
+    }
+  ],
+  "tool": {
+    "name": "sheet_qc.py",
+    "version": "0.7.0"
+  },
+  "image": {
+    "sha256": "94351a4edb75126115ce6f397bdb05bebb9a275a11894d83553d9aa46d726ee3",
+    "size": [
+      4184,
+      523
+    ],
+    "source_mode": "RGBA",
+    "bit_depth": 8,
+    "conversion": "none",
+    "keyed": null
+  },
+  "grid": {
+    "rows": 1,
+    "cols": 8,
+    "cell_boxes": [
+      [
+        0,
+        0,
+        523,
+        523
+      ],
+      [
+        523,
+        0,
+        1046,
+        523
+      ],
+      [
+        1046,
+        0,
+        1569,
+        523
+      ],
+      [
+        1569,
+        0,
+        2092,
+        523
+      ],
+      [
+        2092,
+        0,
+        2615,
+        523
+      ],
+      [
+        2615,
+        0,
+        3138,
+        523
+      ],
+      [
+        3138,
+        0,
+        3661,
+        523
+      ],
+      [
+        3661,
+        0,
+        4184,
+        523
+      ]
+    ],
+    "rounding": "half-up (forge_core.rounded_grid_boxes)"
+  },
+  "params": {
+    "alpha_threshold": 127,
+    "edge_threshold": 16,
+    "min_area": 64,
+    "band_px": 10,
+    "safe_margin": 0.15,
+    "expect": 8,
+    "connectivity": 8
+  },
+  "cells": [
+    {
+      "cell": [
+        0,
+        0
+      ],
+      "index": 0,
+      "box": [
+        0,
+        0,
+        523,
+        523
+      ],
+      "owned_components": 1,
+      "owned_area": 10171,
+      "components_over_line": 0,
+      "pixels_over_line": 0,
+      "overhang_px": 0,
+      "visible_pixels_over_line": 0,
+      "visible_overhang_px": 0,
+      "intruders": [],
+      "expected": true,
+      "owned_bbox": [
+        214,
+        54,
+        310,
+        262
+      ],
+      "margins_px": {
+        "left": 214,
+        "top": 54,
+        "right": 213,
+        "bottom": 261
+      },
+      "margins_frac": {
+        "left": 0.4092,
+        "top": 0.1033,
+        "right": 0.4073,
+        "bottom": 0.499
+      },
+      "cut_by_cell_edge": false,
+      "inside_safe_frame": false
+    },
+    {
+      "cell": [
+        0,
+        1
+      ],
+      "index": 1,
+      "box": [
+        523,
+        0,
+        1046,
+        523
+      ],
+      "owned_components": 1,
+      "owned_area": 7161,
+      "components_over_line": 0,
+      "pixels_over_line": 0,
+      "overhang_px": 0,
+      "visible_pixels_over_line": 0,
+      "visible_overhang_px": 0,
+      "intruders": [],
+      "expected": true,
+      "owned_bbox": [
+        750,
+        54,
+        818,
+        262
+      ],
+      "margins_px": {
+        "left": 227,
+        "top": 54,
+        "right": 228,
+        "bottom": 261
+      },
+      "margins_frac": {
+        "left": 0.434,
+        "top": 0.1033,
+        "right": 0.4359,
+        "bottom": 0.499
+      },
+      "cut_by_cell_edge": false,
+      "inside_safe_frame": false
+    },
+    {
+      "cell": [
+        0,
+        2
+      ],
+      "index": 2,
+      "box": [
+        1046,
+        0,
+        1569,
+        523
+      ],
+      "owned_components": 1,
+      "owned_area": 4264,
+      "components_over_line": 0,
+      "pixels_over_line": 0,
+      "overhang_px": 0,
+      "visible_pixels_over_line": 0,
+      "visible_overhang_px": 0,
+      "intruders": [],
+      "expected": true,
+      "owned_bbox": [
+        1288,
+        54,
+        1328,
+        262
+      ],
+      "margins_px": {
+        "left": 242,
+        "top": 54,
+        "right": 241,
+        "bottom": 261
+      },
+      "margins_frac": {
+        "left": 0.4627,
+        "top": 0.1033,
+        "right": 0.4608,
+        "bottom": 0.499
+      },
+      "cut_by_cell_edge": false,
+      "inside_safe_frame": false
+    },
+    {
+      "cell": [
+        0,
+        3
+      ],
+      "index": 3,
+      "box": [
+        1569,
+        0,
+        2092,
+        523
+      ],
+      "owned_components": 1,
+      "owned_area": 7161,
+      "components_over_line": 0,
+      "pixels_over_line": 0,
+      "overhang_px": 0,
+      "visible_pixels_over_line": 0,
+      "visible_overhang_px": 0,
+      "intruders": [],
+      "expected": true,
+      "owned_bbox": [
+        1797,
+        54,
+        1865,
+        262
+      ],
+      "margins_px": {
+        "left": 228,
+        "top": 54,
+        "right": 227,
+        "bottom": 261
+      },
+      "margins_frac": {
+        "left": 0.4359,
+        "top": 0.1033,
+        "right": 0.434,
+        "bottom": 0.499
+      },
+      "cut_by_cell_edge": false,
+      "inside_safe_frame": false
+    },
+    {
+      "cell": [
+        0,
+        4
+      ],
+      "index": 4,
+      "box": [
+        2092,
+        0,
+        2615,
+        523
+      ],
+      "owned_components": 1,
+      "owned_area": 10171,
+      "components_over_line": 0,
+      "pixels_over_line": 0,
+      "overhang_px": 0,
+      "visible_pixels_over_line": 0,
+      "visible_overhang_px": 0,
+      "intruders": [],
+      "expected": true,
+      "owned_bbox": [
+        2305,
+        54,
+        2401,
+        262
+      ],
+      "margins_px": {
+        "left": 213,
+        "top": 54,
+        "right": 214,
+        "bottom": 261
+      },
+      "margins_frac": {
+        "left": 0.4073,
+        "top": 0.1033,
+        "right": 0.4092,
+        "bottom": 0.499
+      },
+      "cut_by_cell_edge": false,
+      "inside_safe_frame": false
+    },
+    {
+      "cell": [
+        0,
+        5
+      ],
+      "index": 5,
+      "box": [
+        2615,
+        0,
+        3138,
+        523
+      ],
+      "owned_components": 1,
+      "owned_area": 7161,
+      "components_over_line": 0,
+      "pixels_over_line": 0,
+      "overhang_px": 0,
+      "visible_pixels_over_line": 0,
+      "visible_overhang_px": 0,
+      "intruders": [],
+      "expected": true,
+      "owned_bbox": [
+        2843,
+        54,
+        2911,
+        262
+      ],
+      "margins_px": {
+        "left": 228,
+        "top": 54,
+        "right": 227,
+        "bottom": 261
+      },
+      "margins_frac": {
+        "left": 0.4359,
+        "top": 0.1033,
+        "right": 0.434,
+        "bottom": 0.499
+      },
+      "cut_by_cell_edge": false,
+      "inside_safe_frame": false
+    },
+    {
+      "cell": [
+        0,
+        6
+      ],
+      "index": 6,
+      "box": [
+        3138,
+        0,
+        3661,
+        523
+      ],
+      "owned_components": 1,
+      "owned_area": 4264,
+      "components_over_line": 0,
+      "pixels_over_line": 0,
+      "overhang_px": 0,
+      "visible_pixels_over_line": 0,
+      "visible_overhang_px": 0,
+      "intruders": [],
+      "expected": true,
+      "owned_bbox": [
+        3380,
+        54,
+        3420,
+        262
+      ],
+      "margins_px": {
+        "left": 242,
+        "top": 54,
+        "right": 241,
+        "bottom": 261
+      },
+      "margins_frac": {
+        "left": 0.4627,
+        "top": 0.1033,
+        "right": 0.4608,
+        "bottom": 0.499
+      },
+      "cut_by_cell_edge": false,
+      "inside_safe_frame": false
+    },
+    {
+      "cell": [
+        0,
+        7
+      ],
+      "index": 7,
+      "box": [
+        3661,
+        0,
+        4184,
+        523
+      ],
+      "owned_components": 1,
+      "owned_area": 7161,
+      "components_over_line": 0,
+      "pixels_over_line": 0,
+      "overhang_px": 0,
+      "visible_pixels_over_line": 0,
+      "visible_overhang_px": 0,
+      "intruders": [],
+      "expected": true,
+      "owned_bbox": [
+        3888,
+        54,
+        3956,
+        262
+      ],
+      "margins_px": {
+        "left": 227,
+        "top": 54,
+        "right": 228,
+        "bottom": 261
+      },
+      "margins_frac": {
+        "left": 0.434,
+        "top": 0.1033,
+        "right": 0.4359,
+        "bottom": 0.499
+      },
+      "cut_by_cell_edge": false,
+      "inside_safe_frame": false
+    }
+  ],
+  "crossing_components": [],
+  "visible_crossing_components": [],
+  "boundary_band": [
+    {
+      "axis": "x",
+      "at": 523,
+      "solid_px": 0
+    },
+    {
+      "axis": "x",
+      "at": 1046,
+      "solid_px": 0
+    },
+    {
+      "axis": "x",
+      "at": 1569,
+      "solid_px": 0
+    },
+    {
+      "axis": "x",
+      "at": 2092,
+      "solid_px": 0
+    },
+    {
+      "axis": "x",
+      "at": 2615,
+      "solid_px": 0
+    },
+    {
+      "axis": "x",
+      "at": 3138,
+      "solid_px": 0
+    },
+    {
+      "axis": "x",
+      "at": 3661,
+      "solid_px": 0
+    }
+  ],
+  "specks": {
+    "floor_px": 0,
+    "detached_px": 0,
+    "detached_components": 0,
+    "max_removed_alpha": 0,
+    "soft_alpha_histogram": {
+      "1-4": 0,
+      "5-15": 0,
+      "16-63": 0,
+      "64-127": 0
+    }
+  }
+}

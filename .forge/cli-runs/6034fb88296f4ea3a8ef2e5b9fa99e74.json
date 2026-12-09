@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 2,
+  "provider": "google",
+  "kind": "image",
+  "route": "antigravity-cli",
+  "requestedModel": "agy-image_gen",
+  "options": {
+    "tool": "image_gen"
+  },
+  "promptSha256": "2798204b7300aac6b58e1eb092148586baa846e05c5bfdf8b378a13e45116be1",
+  "fingerprint": "6e70d8b33b37f0ae8ed351019e11e86cd8e3c2ed598ea9e2f9f11afba93e5dcd",
+  "estimate": {
+    "usd": 0.0,
+    "currency": "USD",
+    "pricesVersion": "2026-10-06",
+    "items": [],
+    "basis": "subscription quota call: no per-call USD price; counted by call caps"
+  },
+  "consent": {
+    "provider": "google",
+    "model": "agy-image_gen",
+    "calls": 1,
+    "estimateUsd": 0.0,
+    "route": "antigravity-cli",
+    "quota": true,
+    "account": "the user's own Antigravity sign-in",
+    "note": "uses the subscription quota of that sign-in, never API credit"
+  },
+  "artSource": "host_image",
+  "execution": "execute",
+  "status": "failed",
+  "outputDir": "../../public/assets/game-atlas/source",
+  "receipt": {
+    "startedAt": "2026-12-08T20:35:56.285Z",
+    "submittedAt": "2026-12-08T20:35:56.293Z",
+    "completedAt": "2026-12-08T20:36:22.810Z",
+    "wallMs": 26525,
+    "providerMs": 26503,
+    "attempt": 1,
+    "purpose": "route_media image",
+    "toolVersion": "cli_media/0.7.0",
+    "outcomeCode": "RATE_LIMIT"
+  },
+  "ledger": {
+    "projectDir": "../..",
+    "reservationId": "c4465ce365864b8d9fb1f430e5d6e5ab",
+    "status": "failed"
+  },
+  "cliRun": {
+    "tool": "agy",
+    "runId": "6034fb88296f4ea3a8ef2e5b9fa99e74",
+    "cwd": "public/assets/game-atlas/.source.forge-cli-6034fb88296f-1554e6f6",
+    "startedAt": "2026-12-08T20:35:56.285Z",
+    "version": "1.5.26",
+    "versionText": "1.5.26",
+    "recipe": "agy-stream-image/1",
+    "home": "AGY_HOME",
+    "verifiedBefore": true,
+    "conversationId": "77cf84ad-d994-4982-861e-89df38055972",
+    "conversations": [
+      "97c97564-4db6-4963-83ce-7b3d4fa3238b"
+    ]
+  },
+  "error": {
+    "code": "RATE_LIMIT",
+    "message": "no image of this run was found: neither a file its answer names nor a new image in AGY_HOME/brain/<conversation>/; the agent answered: Generating image. Image generation failed: `RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets"
+  },
+  "errorType": "CliMediaError"
+}

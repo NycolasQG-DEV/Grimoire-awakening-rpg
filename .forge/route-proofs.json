@@ -1,0 +1,18 @@
+{
+  "schema": "generate2dmedia.route_proofs.v1",
+  "proofs": [
+    {
+      "route": "antigravity-cli",
+      "tool": "image_gen",
+      "version": "1.5.26",
+      "versionText": "1.5.26",
+      "recipe": "agy-stream-image/1",
+      "level": "VERIFIED",
+      "verifiedAt": "2026-12-08T20:29:46.295Z",
+      "runId": "16b27e5f52e84f0abf84580b0a870ae3",
+      "method": "cli_media.py run: native tool output adopted from the CLI's own run folder with scoped checks",
+      "jobDir": "public/assets/character/avatar-source",
+      "artifactSha256": "cff2fe172c6ff0e80c5a1842984d3a32201829a24b3cb1bac5e3128189b843d2"
+    }
+  ]
+}

@@ -1,0 +1,327 @@
+{
+  "schema": "blackclover.native-pixel-crops.v2",
+  "source": "C:/Users/Nycolas/Downloads/projeto-blackclover-corrigido (atual)/public/assets/character/source/pixel-native/village-leader-pixelart.png",
+  "sourceSize": [
+    250,
+    143
+  ],
+  "sheet": "village-leader.png",
+  "sheetSize": [
+    288,
+    144
+  ],
+  "frameSize": [
+    36,
+    72
+  ],
+  "groundLine": 70,
+  "grid": {
+    "columns": 8,
+    "rows": 2
+  },
+  "directions": [
+    "south",
+    "south-west",
+    "west",
+    "north-west",
+    "north",
+    "north-east",
+    "east",
+    "south-east"
+  ],
+  "rowLabels": [
+    "pose-1",
+    "pose-2"
+  ],
+  "artChanges": "none; extracted by sprite bounds and centered on shared ground anchor",
+  "frames": [
+    {
+      "row": 0,
+      "rowLabel": "pose-1",
+      "column": 0,
+      "direction": "south",
+      "sourceCrop": [
+        6,
+        8,
+        34,
+        70
+      ],
+      "visibleBounds": [
+        4,
+        8,
+        32,
+        70
+      ]
+    },
+    {
+      "row": 0,
+      "rowLabel": "pose-1",
+      "column": 1,
+      "direction": "south-west",
+      "sourceCrop": [
+        41,
+        9,
+        67,
+        70
+      ],
+      "visibleBounds": [
+        5,
+        9,
+        31,
+        70
+      ]
+    },
+    {
+      "row": 0,
+      "rowLabel": "pose-1",
+      "column": 2,
+      "direction": "west",
+      "sourceCrop": [
+        72,
+        9,
+        92,
+        70
+      ],
+      "visibleBounds": [
+        8,
+        9,
+        28,
+        70
+      ]
+    },
+    {
+      "row": 0,
+      "rowLabel": "pose-1",
+      "column": 3,
+      "direction": "north-west",
+      "sourceCrop": [
+        98,
+        9,
+        122,
+        70
+      ],
+      "visibleBounds": [
+        7,
+        9,
+        31,
+        70
+      ]
+    },
+    {
+      "row": 0,
+      "rowLabel": "pose-1",
+      "column": 4,
+      "direction": "north",
+      "sourceCrop": [
+        128,
+        8,
+        156,
+        70
+      ],
+      "visibleBounds": [
+        4,
+        8,
+        32,
+        70
+      ]
+    },
+    {
+      "row": 0,
+      "rowLabel": "pose-1",
+      "column": 5,
+      "direction": "north-east",
+      "sourceCrop": [
+        162,
+        9,
+        186,
+        70
+      ],
+      "visibleBounds": [
+        5,
+        9,
+        29,
+        70
+      ]
+    },
+    {
+      "row": 0,
+      "rowLabel": "pose-1",
+      "column": 6,
+      "direction": "east",
+      "sourceCrop": [
+        193,
+        9,
+        213,
+        70
+      ],
+      "visibleBounds": [
+        8,
+        9,
+        28,
+        70
+      ]
+    },
+    {
+      "row": 0,
+      "rowLabel": "pose-1",
+      "column": 7,
+      "direction": "south-east",
+      "sourceCrop": [
+        218,
+        9,
+        244,
+        70
+      ],
+      "visibleBounds": [
+        5,
+        9,
+        31,
+        70
+      ]
+    },
+    {
+      "row": 1,
+      "rowLabel": "pose-2",
+      "column": 0,
+      "direction": "south",
+      "sourceCrop": [
+        6,
+        80,
+        34,
+        141
+      ],
+      "visibleBounds": [
+        4,
+        9,
+        32,
+        70
+      ]
+    },
+    {
+      "row": 1,
+      "rowLabel": "pose-2",
+      "column": 1,
+      "direction": "south-west",
+      "sourceCrop": [
+        42,
+        81,
+        66,
+        141
+      ],
+      "visibleBounds": [
+        6,
+        10,
+        30,
+        70
+      ]
+    },
+    {
+      "row": 1,
+      "rowLabel": "pose-2",
+      "column": 2,
+      "direction": "west",
+      "sourceCrop": [
+        72,
+        81,
+        92,
+        141
+      ],
+      "visibleBounds": [
+        8,
+        10,
+        28,
+        70
+      ]
+    },
+    {
+      "row": 1,
+      "rowLabel": "pose-2",
+      "column": 3,
+      "direction": "north-west",
+      "sourceCrop": [
+        99,
+        80,
+        122,
+        141
+      ],
+      "visibleBounds": [
+        7,
+        9,
+        30,
+        70
+      ]
+    },
+    {
+      "row": 1,
+      "rowLabel": "pose-2",
+      "column": 4,
+      "direction": "north",
+      "sourceCrop": [
+        128,
+        80,
+        156,
+        141
+      ],
+      "visibleBounds": [
+        4,
+        9,
+        32,
+        70
+      ]
+    },
+    {
+      "row": 1,
+      "rowLabel": "pose-2",
+      "column": 5,
+      "direction": "north-east",
+      "sourceCrop": [
+        162,
+        80,
+        186,
+        141
+      ],
+      "visibleBounds": [
+        6,
+        9,
+        30,
+        70
+      ]
+    },
+    {
+      "row": 1,
+      "rowLabel": "pose-2",
+      "column": 6,
+      "direction": "east",
+      "sourceCrop": [
+        193,
+        81,
+        212,
+        141
+      ],
+      "visibleBounds": [
+        8,
+        10,
+        27,
+        70
+      ]
+    },
+    {
+      "row": 1,
+      "rowLabel": "pose-2",
+      "column": 7,
+      "direction": "south-east",
+      "sourceCrop": [
+        219,
+        81,
+        243,
+        141
+      ],
+      "visibleBounds": [
+        6,
+        10,
+        30,
+        70
+      ]
+    }
+  ]
+}
