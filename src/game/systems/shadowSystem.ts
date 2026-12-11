@@ -101,6 +101,16 @@ export class ProjectedShadow {
     return this;
   }
 
+  setTexture(textureKey: string, frame?: string | number): this {
+    this.staticSprite.setTexture(textureKey, frame);
+    return this;
+  }
+
+  setOrigin(x: number, y: number): this {
+    this.staticSprite.setOrigin(x, y);
+    return this;
+  }
+
   setVisible(visible: boolean): this {
     this.root.setVisible(visible);
     return this;

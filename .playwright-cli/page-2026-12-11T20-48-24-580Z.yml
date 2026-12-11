@@ -1,0 +1,44 @@
+- generic [ref=e4]:
+  - generic "Interface do jogo":
+    - region "Status do personagem" [ref=e7]:
+      - generic [ref=e8]:
+        - generic "Nível 1" [ref=e9]:
+          - generic [ref=e10]: LV
+          - strong [ref=e11]: "01"
+        - generic [ref=e12]:
+          - generic [ref=e13]: AVENTUREIRO
+          - strong [ref=e14]: GRIMÓRIO — AUSENTE
+        - button "Abrir atributos" [ref=e15] [cursor=pointer]
+      - generic [ref=e16]:
+        - generic [ref=e17]:
+          - generic [ref=e19]: VIDA
+          - generic [ref=e20]: 100/100
+          - progressbar "VIDA" [ref=e21]
+        - generic [ref=e24]:
+          - generic [ref=e26]: ESTAMINA
+          - generic [ref=e27]: 100/100
+          - progressbar "ESTAMINA" [ref=e28]
+        - generic [ref=e31]:
+          - generic [ref=e33]: EXP
+          - generic [ref=e34]: 0/100
+          - progressbar "EXP" [ref=e35]
+    - region "Minimapa" [ref=e38]:
+      - generic [ref=e39]:
+        - generic [ref=e40]: MAPA
+        - generic [ref=e41]: "N"
+      - img "Área próxima. 1 NPCs e 5 inimigos. Jogador marcado em branco." [ref=e42]
+    - region "Barra de habilidades" [ref=e133]:
+      - button "Desselecionar Soco, tecla 1" [active] [ref=e138] [cursor=pointer]:
+        - generic [ref=e135]: "1"
+      - generic [ref=e139]:
+        - button "Soco, tecla Z, 12 de estamina" [ref=e140] [cursor=pointer]:
+          - generic [ref=e141]: Z
+          - generic [ref=e142]: "0"
+        - button "Gancho bloqueado, requer maestria 5" [disabled] [ref=e143]:
+          - generic [ref=e144]: X
+          - generic [ref=e145]: M5
+          - generic [ref=e146]: "0"
+        - button "Chute bloqueado, requer maestria 10" [disabled] [ref=e147]:
+          - generic [ref=e148]: C
+          - generic [ref=e149]: M10
+          - generic [ref=e150]: "0"

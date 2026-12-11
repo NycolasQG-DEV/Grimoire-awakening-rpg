@@ -29,22 +29,35 @@ export class BootScene extends Phaser.Scene {
   preload(): void {
     this.load.image('water-tiles', '/assets/tilesets/Water_tiles.png');
     this.load.image('floor-tiles', '/assets/tilesets/Floors_Tiles.png');
+    this.load.image('footprint', '/assets/effects/footprint.png');
     for (const key of SCENERY_ASSET_KEYS) {
       this.load.image(key, `/assets/generated/directional-props/${key}.png`);
     }
 
     this.load.spritesheet('player', '/assets/character/generated/pixel-native/player.png', { frameWidth: CHARACTER_FRAME_WIDTH, frameHeight: CHARACTER_FRAME_HEIGHT });
+    this.load.spritesheet('player-lower-body', '/assets/character/generated/pixel-native/player-lower-body.png', { frameWidth: CHARACTER_FRAME_WIDTH, frameHeight: CHARACTER_FRAME_HEIGHT });
+    this.load.json('player-lower-body-metadata', '/assets/character/generated/pixel-native/player-lower-body.json');
     this.load.spritesheet('bandits', '/assets/character/generated/pixel-native/bandits.png', { frameWidth: CHARACTER_FRAME_WIDTH, frameHeight: CHARACTER_FRAME_HEIGHT });
     this.load.spritesheet('village-leader', '/assets/character/generated/pixel-native/village-leader.png', { frameWidth: CHARACTER_FRAME_WIDTH, frameHeight: CHARACTER_FRAME_HEIGHT });
     this.load.spritesheet('fx-swing', '/assets/combat/sword-slash.png', { frameWidth: 32, frameHeight: 32 });
     this.load.spritesheet('fx-impact', '/assets/combat/critical-hit.png', { frameWidth: 32, frameHeight: 32 });
     this.load.spritesheet('fx-shockwave', '/assets/combat/shockwave.png', { frameWidth: 32, frameHeight: 32 });
-    this.load.spritesheet('fx-ground-slam', '/assets/combat/ground-slam.png', { frameWidth: 32, frameHeight: 32 });
+    this.load.spritesheet('punch-directions', '/assets/combat/punch/punch-directions.png', { frameWidth: 100, frameHeight: 100 });
+    this.load.spritesheet('punch-combo-directions', '/assets/combat/punch-combo/punch-combo-directions.png', { frameWidth: 100, frameHeight: 100 });
+    this.load.spritesheet('punch-combo-stationary-directions', '/assets/combat/punch-combo/punch-combo-stationary-directions.png', { frameWidth: 100, frameHeight: 100 });
+    this.load.spritesheet('punch-combo-motion-upper', '/assets/combat/punch-combo/punch-combo-motion-upper.png', { frameWidth: 100, frameHeight: 100 });
   }
 
   create(): void {
-    this.createBiomeFloorAtlas();
-    this.scene.start('TerrainScene');
+    const startGame = (): void => {
+      this.createBiomeFloorAtlas();
+      this.scene.start('TerrainScene');
+    };
+
+    void Promise.all([
+      document.fonts.load('12px "DungeonFont"'),
+      document.fonts.load('12px "BoldPixels"'),
+    ]).then(startGame, startGame);
   }
 
   /**

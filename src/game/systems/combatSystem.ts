@@ -1,95 +1,25 @@
 import type { PlayerProgression } from './playerProgression.ts';
+import { DEFAULT_COMBAT_STYLES } from '../config/combat';
+import type {
+  AbilityDefinition,
+  AbilityHudState,
+  AttackExecutionOptions,
+  AttackResult,
+  CombatStyleDefinition,
+  CombatStyleHudState,
+  CombatTarget,
+} from '../types/combat';
 
-export interface AbilityDefinition {
-  id: string;
-  styleId: string;
-  name: string;
-  key: string;
-  icon: string;
-  unlockAtMastery: number;
-  staminaCost: number;
-  baseDamage: number;
-  range: number;
-  cooldownMs: number;
-  damageType: 'physical' | 'magic';
-}
-
-export interface CombatStyleDefinition {
-  id: string;
-  name: string;
-  hotkey: string;
-  icon: string;
-  basicAttack: AbilityDefinition;
-  abilities: readonly AbilityDefinition[];
-}
-
-export interface AbilityHudState {
-  id: string;
-  styleId: string;
-  name: string;
-  key: string;
-  icon: string;
-  mastery: number;
-  unlockAtMastery: number;
-  unlocked: boolean;
-  cooldownRemainingMs: number;
-  cooldownDurationMs: number;
-}
-
-export interface CombatStyleHudState {
-  id: string;
-  name: string;
-  hotkey: string;
-  icon: string;
-  active: boolean;
-}
-
-export interface CombatTarget {
-  id: string;
-  x: number;
-  y: number;
-  alive: boolean;
-}
-
-export type AttackBlockReason = 'no-selection' | 'invalid' | 'locked' | 'stamina' | 'cooldown';
-
-export type AttackResult =
-  | { status: 'blocked'; reason: AttackBlockReason; ability?: AbilityDefinition }
-  | { status: 'miss'; ability: AbilityDefinition }
-  | { status: 'hit'; ability: AbilityDefinition; targetId: string; damage: number };
-
-export const DEFAULT_ABILITIES: readonly AbilityDefinition[] = [
-  { id: 'punch', styleId: 'unarmed', name: 'Soco', key: 'Z', icon: '/assets/ui/skills/soco.png', unlockAtMastery: 0, staminaCost: 12, baseDamage: 18, range: 50, cooldownMs: 480, damageType: 'physical' },
-  { id: 'hook', styleId: 'unarmed', name: 'Gancho', key: 'X', icon: '/assets/ui/skills/gancho.png', unlockAtMastery: 5, staminaCost: 12, baseDamage: 22, range: 56, cooldownMs: 520, damageType: 'physical' },
-  { id: 'kick', styleId: 'unarmed', name: 'Chute', key: 'C', icon: '/assets/ui/skills/chute.png', unlockAtMastery: 10, staminaCost: 12, baseDamage: 16, range: 56, cooldownMs: 420, damageType: 'physical' },
-  { id: 'uppercut', styleId: 'unarmed', name: 'Uppercut', key: 'V', icon: '/assets/ui/skills/uppercut.png', unlockAtMastery: 15, staminaCost: 12, baseDamage: 26, range: 66, cooldownMs: 600, damageType: 'physical' },
-  { id: 'hammer', styleId: 'unarmed', name: 'Martelo', key: 'F', icon: '/assets/ui/skills/martelo.png', unlockAtMastery: 20, staminaCost: 12, baseDamage: 34, range: 76, cooldownMs: 720, damageType: 'physical' },
-];
-
-export const DEFAULT_BASIC_PUNCH: AbilityDefinition = {
-  id: 'basic-punch',
-  styleId: 'unarmed',
-  name: 'Soco',
-  key: 'CLIQUE',
-  icon: '/assets/ui/skills/soco.png',
-  unlockAtMastery: 0,
-  staminaCost: 6,
-  baseDamage: 10,
-  range: 48,
-  cooldownMs: 360,
-  damageType: 'physical',
-};
-
-export const DEFAULT_COMBAT_STYLES: readonly CombatStyleDefinition[] = [
-  {
-    id: 'unarmed',
-    name: 'Soco',
-    hotkey: '1',
-    icon: '/assets/ui/skills/soco.png',
-    basicAttack: DEFAULT_BASIC_PUNCH,
-    abilities: DEFAULT_ABILITIES,
-  },
-];
+export type {
+  AbilityDefinition,
+  AbilityHudState,
+  AttackBlockReason,
+  AttackExecutionOptions,
+  AttackResult,
+  CombatStyleDefinition,
+  CombatStyleHudState,
+  CombatTarget,
+} from '../types/combat';
 
 export class CombatSystem {
   readonly styles: readonly CombatStyleDefinition[];
@@ -189,6 +119,7 @@ export class CombatSystem {
         name: ability.name,
         key: ability.key,
         icon: ability.icon,
+        staminaCost: ability.staminaCost,
         mastery: progression.masteryFor(ability.id),
         unlockAtMastery: ability.unlockAtMastery,
         unlocked: progression.totalMastery >= ability.unlockAtMastery,
@@ -204,12 +135,13 @@ export class CombatSystem {
     origin: { x: number; y: number },
     facing: { x: number; y: number },
     targets: readonly CombatTarget[],
+    options: AttackExecutionOptions = {},
   ): AttackResult {
     const style = this.activeStyle;
     if (!style) {
       return { status: 'blocked', reason: 'no-selection' };
     }
-    return this.executeAbilityAttack(style.basicAttack, now, progression, origin, facing, targets);
+    return this.executeAbilityAttack(style.basicAttack, now, progression, origin, facing, targets, options);
   }
 
   trySelectedAttack(
@@ -218,8 +150,9 @@ export class CombatSystem {
     origin: { x: number; y: number },
     facing: { x: number; y: number },
     targets: readonly CombatTarget[],
+    options: AttackExecutionOptions = {},
   ): AttackResult {
-    return this.tryAttack(this.selectedAbilityIndexValue, now, progression, origin, facing, targets);
+    return this.tryAttack(this.selectedAbilityIndexValue, now, progression, origin, facing, targets, options);
   }
 
   tryAttack(
@@ -229,6 +162,7 @@ export class CombatSystem {
     origin: { x: number; y: number },
     facing: { x: number; y: number },
     targets: readonly CombatTarget[],
+    options: AttackExecutionOptions = {},
   ): AttackResult {
     const style = this.activeStyle;
     if (!style || abilityIndex === null) {
@@ -240,7 +174,7 @@ export class CombatSystem {
       return { status: 'blocked', reason: 'invalid' };
     }
 
-    const result = this.executeAbilityAttack(ability, now, progression, origin, facing, targets);
+    const result = this.executeAbilityAttack(ability, now, progression, origin, facing, targets, options);
     if (result.status !== 'blocked') {
       this.selectedAbilityIndexValue = abilityIndex;
     }
@@ -254,6 +188,7 @@ export class CombatSystem {
     origin: { x: number; y: number },
     facing: { x: number; y: number },
     targets: readonly CombatTarget[],
+    options: AttackExecutionOptions,
   ): AttackResult {
     if (progression.totalMastery < ability.unlockAtMastery) {
       return { status: 'blocked', reason: 'locked', ability };
@@ -275,7 +210,7 @@ export class CombatSystem {
         dx: candidate.x - origin.x,
         dy: candidate.y - origin.y,
       }))
-      .filter(({ dx, dy }) => Math.hypot(dx, dy) <= ability.range && dx * facing.x + dy * facing.y >= -8)
+      .filter(({ dx, dy }) => Math.hypot(dx, dy) <= ability.range + Math.max(0, options.rangeBonus ?? 0) && dx * facing.x + dy * facing.y >= -8)
       .sort((a, b) => Math.hypot(a.dx, a.dy) - Math.hypot(b.dx, b.dy))[0]?.candidate;
 
     if (!target) {
@@ -283,6 +218,13 @@ export class CombatSystem {
     }
 
     const damage = progression.calculateDamage(ability.baseDamage, ability.damageType);
-    return { status: 'hit', ability, targetId: target.id, damage };
+    return {
+      status: 'hit',
+      ability,
+      targetId: target.id,
+      damage,
+      knockbackForce: Math.max(0, options.knockbackForce ?? ability.knockbackForce ?? 24),
+      maxKnockbackDistance: Math.max(0, options.maxKnockbackDistance ?? 80),
+    };
   }
 }

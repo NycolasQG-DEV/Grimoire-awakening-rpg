@@ -1,0 +1,394 @@
+{
+  "schema": "blackclover.manual-punch-walk-sheet.v1",
+  "file": "punch-combo-with-walk.png",
+  "pixelSize": [
+    1600,
+    7200
+  ],
+  "cellSize": [
+    100,
+    100
+  ],
+  "columns": 16,
+  "rows": 72,
+  "directionOrder": [
+    "south",
+    "south-west",
+    "west",
+    "north-west",
+    "north",
+    "north-east",
+    "east",
+    "south-east"
+  ],
+  "walkPhasesPerDirection": 9,
+  "rowOrder": "direction order, then walk phase 0 through 8",
+  "attackFrameOrder": "frame 0 through 15, left to right",
+  "walkLayerOffsetInAttackCell": [
+    32,
+    15
+  ],
+  "resampling": "none; original pixel scale retained",
+  "rowsMap": [
+    {
+      "row": 0,
+      "direction": "south",
+      "walkPhase": 0
+    },
+    {
+      "row": 1,
+      "direction": "south",
+      "walkPhase": 1
+    },
+    {
+      "row": 2,
+      "direction": "south",
+      "walkPhase": 2
+    },
+    {
+      "row": 3,
+      "direction": "south",
+      "walkPhase": 3
+    },
+    {
+      "row": 4,
+      "direction": "south",
+      "walkPhase": 4
+    },
+    {
+      "row": 5,
+      "direction": "south",
+      "walkPhase": 5
+    },
+    {
+      "row": 6,
+      "direction": "south",
+      "walkPhase": 6
+    },
+    {
+      "row": 7,
+      "direction": "south",
+      "walkPhase": 7
+    },
+    {
+      "row": 8,
+      "direction": "south",
+      "walkPhase": 8
+    },
+    {
+      "row": 9,
+      "direction": "south-west",
+      "walkPhase": 0
+    },
+    {
+      "row": 10,
+      "direction": "south-west",
+      "walkPhase": 1
+    },
+    {
+      "row": 11,
+      "direction": "south-west",
+      "walkPhase": 2
+    },
+    {
+      "row": 12,
+      "direction": "south-west",
+      "walkPhase": 3
+    },
+    {
+      "row": 13,
+      "direction": "south-west",
+      "walkPhase": 4
+    },
+    {
+      "row": 14,
+      "direction": "south-west",
+      "walkPhase": 5
+    },
+    {
+      "row": 15,
+      "direction": "south-west",
+      "walkPhase": 6
+    },
+    {
+      "row": 16,
+      "direction": "south-west",
+      "walkPhase": 7
+    },
+    {
+      "row": 17,
+      "direction": "south-west",
+      "walkPhase": 8
+    },
+    {
+      "row": 18,
+      "direction": "west",
+      "walkPhase": 0
+    },
+    {
+      "row": 19,
+      "direction": "west",
+      "walkPhase": 1
+    },
+    {
+      "row": 20,
+      "direction": "west",
+      "walkPhase": 2
+    },
+    {
+      "row": 21,
+      "direction": "west",
+      "walkPhase": 3
+    },
+    {
+      "row": 22,
+      "direction": "west",
+      "walkPhase": 4
+    },
+    {
+      "row": 23,
+      "direction": "west",
+      "walkPhase": 5
+    },
+    {
+      "row": 24,
+      "direction": "west",
+      "walkPhase": 6
+    },
+    {
+      "row": 25,
+      "direction": "west",
+      "walkPhase": 7
+    },
+    {
+      "row": 26,
+      "direction": "west",
+      "walkPhase": 8
+    },
+    {
+      "row": 27,
+      "direction": "north-west",
+      "walkPhase": 0
+    },
+    {
+      "row": 28,
+      "direction": "north-west",
+      "walkPhase": 1
+    },
+    {
+      "row": 29,
+      "direction": "north-west",
+      "walkPhase": 2
+    },
+    {
+      "row": 30,
+      "direction": "north-west",
+      "walkPhase": 3
+    },
+    {
+      "row": 31,
+      "direction": "north-west",
+      "walkPhase": 4
+    },
+    {
+      "row": 32,
+      "direction": "north-west",
+      "walkPhase": 5
+    },
+    {
+      "row": 33,
+      "direction": "north-west",
+      "walkPhase": 6
+    },
+    {
+      "row": 34,
+      "direction": "north-west",
+      "walkPhase": 7
+    },
+    {
+      "row": 35,
+      "direction": "north-west",
+      "walkPhase": 8
+    },
+    {
+      "row": 36,
+      "direction": "north",
+      "walkPhase": 0
+    },
+    {
+      "row": 37,
+      "direction": "north",
+      "walkPhase": 1
+    },
+    {
+      "row": 38,
+      "direction": "north",
+      "walkPhase": 2
+    },
+    {
+      "row": 39,
+      "direction": "north",
+      "walkPhase": 3
+    },
+    {
+      "row": 40,
+      "direction": "north",
+      "walkPhase": 4
+    },
+    {
+      "row": 41,
+      "direction": "north",
+      "walkPhase": 5
+    },
+    {
+      "row": 42,
+      "direction": "north",
+      "walkPhase": 6
+    },
+    {
+      "row": 43,
+      "direction": "north",
+      "walkPhase": 7
+    },
+    {
+      "row": 44,
+      "direction": "north",
+      "walkPhase": 8
+    },
+    {
+      "row": 45,
+      "direction": "north-east",
+      "walkPhase": 0
+    },
+    {
+      "row": 46,
+      "direction": "north-east",
+      "walkPhase": 1
+    },
+    {
+      "row": 47,
+      "direction": "north-east",
+      "walkPhase": 2
+    },
+    {
+      "row": 48,
+      "direction": "north-east",
+      "walkPhase": 3
+    },
+    {
+      "row": 49,
+      "direction": "north-east",
+      "walkPhase": 4
+    },
+    {
+      "row": 50,
+      "direction": "north-east",
+      "walkPhase": 5
+    },
+    {
+      "row": 51,
+      "direction": "north-east",
+      "walkPhase": 6
+    },
+    {
+      "row": 52,
+      "direction": "north-east",
+      "walkPhase": 7
+    },
+    {
+      "row": 53,
+      "direction": "north-east",
+      "walkPhase": 8
+    },
+    {
+      "row": 54,
+      "direction": "east",
+      "walkPhase": 0
+    },
+    {
+      "row": 55,
+      "direction": "east",
+      "walkPhase": 1
+    },
+    {
+      "row": 56,
+      "direction": "east",
+      "walkPhase": 2
+    },
+    {
+      "row": 57,
+      "direction": "east",
+      "walkPhase": 3
+    },
+    {
+      "row": 58,
+      "direction": "east",
+      "walkPhase": 4
+    },
+    {
+      "row": 59,
+      "direction": "east",
+      "walkPhase": 5
+    },
+    {
+      "row": 60,
+      "direction": "east",
+      "walkPhase": 6
+    },
+    {
+      "row": 61,
+      "direction": "east",
+      "walkPhase": 7
+    },
+    {
+      "row": 62,
+      "direction": "east",
+      "walkPhase": 8
+    },
+    {
+      "row": 63,
+      "direction": "south-east",
+      "walkPhase": 0
+    },
+    {
+      "row": 64,
+      "direction": "south-east",
+      "walkPhase": 1
+    },
+    {
+      "row": 65,
+      "direction": "south-east",
+      "walkPhase": 2
+    },
+    {
+      "row": 66,
+      "direction": "south-east",
+      "walkPhase": 3
+    },
+    {
+      "row": 67,
+      "direction": "south-east",
+      "walkPhase": 4
+    },
+    {
+      "row": 68,
+      "direction": "south-east",
+      "walkPhase": 5
+    },
+    {
+      "row": 69,
+      "direction": "south-east",
+      "walkPhase": 6
+    },
+    {
+      "row": 70,
+      "direction": "south-east",
+      "walkPhase": 7
+    },
+    {
+      "row": 71,
+      "direction": "south-east",
+      "walkPhase": 8
+    }
+  ]
+}

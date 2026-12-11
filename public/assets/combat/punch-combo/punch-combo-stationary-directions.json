@@ -1,0 +1,44 @@
+{
+  "schema": "blackclover.punch-combo-stationary.v1",
+  "atlas": "punch-combo-stationary-directions.png",
+  "frameSize": [
+    100,
+    100
+  ],
+  "frameCount": 16,
+  "directionOrder": [
+    "south",
+    "south-west",
+    "west",
+    "north-west",
+    "north",
+    "north-east",
+    "east",
+    "south-east"
+  ],
+  "groundAnchor": {
+    "x": 50.0,
+    "y": 85
+  },
+  "sourceDurationMs": 200,
+  "gameFrameRate": 30,
+  "hitFramesZeroBased": [
+    3,
+    6
+  ],
+  "sources": {
+    "south": "supplied-stationary-gif:Idle_v3_two_punch_combo_south.gif",
+    "south-west": "supplied-stationary-gif:Idle_v3_two_punch_combo_south-west.gif",
+    "west": "supplied-stationary-gif:Idle_v3_two_punch_combo_west.gif",
+    "north-west": "supplied-stationary-gif:Idle_v3_two_punch_combo_north-west.gif",
+    "north": "supplied-stationary-gif:Idle_v3_two_punch_combo_north.gif",
+    "north-east": "supplied-stationary-gif:Idle_v3_two_punch_combo_north-east.gif",
+    "east": "supplied-stationary-gif:Idle_v3_two_punch_combo_east.gif",
+    "south-east": "supplied-stationary-gif:Idle_v3_two_punch_combo_south-east.gif"
+  },
+  "key": {
+    "color": "#00ff00",
+    "method": "pixel color key",
+    "resampler": "none"
+  }
+}

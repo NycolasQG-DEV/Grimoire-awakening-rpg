@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import Phaser from 'phaser';
 import { BootScene } from './scenes/BootScene';
 import { TerrainScene } from './scenes/TerrainScene';
+import { GameInterface } from './ui/GameInterface';
 
 export const PhaserGame: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -36,17 +37,9 @@ export const PhaserGame: React.FC = () => {
   }, []);
 
   return (
-    <div
-      ref={containerRef}
-      style={{
-        width: '100vw',
-        height: '100vh',
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        overflow: 'hidden',
-        imageRendering: 'pixelated',
-      }}
-    />
+    <div className="game-shell">
+      <div ref={containerRef} className="game-canvas" />
+      <GameInterface />
+    </div>
   );
 };

@@ -9,14 +9,15 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "assets": "node scripts/slice-trees.mjs && node scripts/prepare-floor-tiles.mjs && python scripts/clean-character-spill.py --input public/assets/character/generated/bandits/sheet-transparent.png --output-dir public/assets/character/generated/bandits-final --prefix bandit --rows 2 --attachment-gap 4 && python scripts/clean-character-spill.py --input public/assets/character/generated/village-leader/sheet-transparent.png --output-dir public/assets/character/generated/village-leader-final --prefix village-leader --rows 1 --attachment-gap 4 && python scripts/prepare-directional-props.py",
+    "prepare:punch-combo": "python scripts/prepare-punch-combo.py",
     "shots": "node scripts/shots.mjs",
     "biome-histogram": "node --experimental-strip-types scripts/biome-histogram.ts",
+    "prepare:ui": "python scripts/prepare-ui-atlas.py",
     "test:occlusion": "node --experimental-strip-types scripts/test-occlusion.mjs",
     "test:rpg": "node --experimental-strip-types scripts/test-rpg-systems.mjs",
     "test:tiles": "node --experimental-strip-types scripts/test-floor-tiles.mjs"
   },
   "dependencies": {
-    "lucide-react": "^1.76.0",
     "phaser": "^4.2.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

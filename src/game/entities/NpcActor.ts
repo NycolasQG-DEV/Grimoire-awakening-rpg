@@ -3,7 +3,6 @@ import {
   computeScreenDepth,
   frameToVector,
   getIdleFrameForDirection,
-  screenOffsetToWorld,
   worldVectorToScreenDirection,
 } from '../systems/movementControls';
 import { ProjectedShadow } from '../systems/shadowSystem';
@@ -13,7 +12,6 @@ import { WorldActor } from './WorldActor';
 export interface NpcConfig {
   id: string;
   name: string;
-  labelName?: string;
   x: number;
   y: number;
   icon: string;
@@ -35,7 +33,6 @@ export class NpcActor extends WorldActor {
   private readonly defaultFacing: { x: number; y: number };
   private facingX: number;
   private facingY: number;
-  private readonly label: Phaser.GameObjects.Text;
   private readonly shadow: ProjectedShadow;
 
   constructor(scene: Phaser.Scene, config: NpcConfig) {
@@ -76,16 +73,6 @@ export class NpcActor extends WorldActor {
       shadowLayer: config.shadowLayer,
     });
 
-    this.label = scene.add
-      .text(config.x, config.y - 42, config.labelName ?? config.name, {
-        fontFamily: 'monospace',
-        fontSize: '9px',
-        color: '#ffe38d',
-        stroke: '#211c25',
-        strokeThickness: 3,
-      })
-      .setOrigin(0.5)
-      .setDepth(config.y + 1);
   }
 
   isPlayerInRange(playerX: number, playerY: number): boolean {
@@ -119,19 +106,11 @@ export class NpcActor extends WorldActor {
       .setFrame(frame)
       .applyProjection(lightAngle, cameraRotation);
 
-    const labelOffset = screenOffsetToWorld(0, -42, cameraRotation);
-    this.label
-      .setPosition(this.sprite.x + labelOffset.x, this.sprite.y + labelOffset.y)
-      .setRotation(-cameraRotation)
-      .setDepth(depth + 1);
   }
 
   override destroy(): void {
     if (this.shadow.active) {
       this.shadow.destroy();
-    }
-    if (this.label.active) {
-      this.label.destroy();
     }
     super.destroy();
   }

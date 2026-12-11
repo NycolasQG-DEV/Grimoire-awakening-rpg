@@ -1,0 +1,49 @@
+- generic [ref=e4]:
+  - generic "Interface do jogo":
+    - region "Status do personagem" [ref=e7]:
+      - generic [ref=e8]:
+        - generic "Nível 1" [ref=e9]:
+          - generic [ref=e10]: LV
+          - strong [ref=e11]: "01"
+        - generic [ref=e12]:
+          - generic [ref=e13]: AVENTUREIRO
+          - strong [ref=e14]: GRIMÓRIO — AUSENTE
+        - button "Abrir atributos" [ref=e15] [cursor=pointer]
+      - generic [ref=e16]:
+        - generic [ref=e17]:
+          - generic [ref=e19]: VIDA
+          - generic [ref=e20]: 100/100
+          - progressbar "VIDA" [ref=e21]
+        - generic [ref=e24]:
+          - generic [ref=e26]: ESTAMINA
+          - generic [ref=e27]: 100/100
+          - progressbar "ESTAMINA" [ref=e28]
+        - generic [ref=e31]:
+          - generic [ref=e33]: EXP
+          - generic [ref=e34]: 0/100
+          - progressbar "EXP" [ref=e35]
+    - region "Missão atual" [ref=e38]:
+      - generic [ref=e39]: MISSÃO DISPONÍVEL
+      - strong [ref=e42]: Bandidos
+      - generic [ref=e43]:
+        - generic "0 de 5" [ref=e44]
+        - strong [ref=e50]: —
+      - generic [ref=e51]: FALE COM O LÍDER DO VILAREJO
+    - region "Barra de habilidades" [ref=e52]:
+      - button "Desselecionar Soco, tecla 1" [active] [ref=e59] [cursor=pointer]:
+        - generic [ref=e54]: "1"
+      - button "Dash, tecla Q" [ref=e57] [cursor=pointer]:
+        - generic [ref=e58]: Q
+    - complementary "Habilidades de punhos" [ref=e60]:
+      - generic [ref=e61]:
+        - button "Soco, tecla Z, 12 de estamina" [ref=e62] [cursor=pointer]:
+          - generic [ref=e63]: Z
+          - generic [ref=e64]: "0"
+        - button "Gancho bloqueado, requer maestria 5" [disabled] [ref=e65]:
+          - generic [ref=e66]: X
+          - generic [ref=e67]: M5
+          - generic [ref=e68]: "0"
+        - button "Chute bloqueado, requer maestria 10" [disabled] [ref=e69]:
+          - generic [ref=e70]: C
+          - generic [ref=e71]: M10
+          - generic [ref=e72]: "0"

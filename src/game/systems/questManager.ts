@@ -1,47 +1,6 @@
-export interface QuestReward {
-  experience: number;
-  skillPoints: number;
-}
+import type { DialoguePayload, QuestDefinition, QuestReward, QuestSnapshot } from '../types/quest';
 
-export interface QuestDefinition {
-  id: string;
-  title: string;
-  targetName: string;
-  targetAliases?: readonly string[];
-  goal: number;
-  intro: string;
-  completionText: string;
-  reward: QuestReward;
-}
-
-export interface QuestSnapshot {
-  status: 'inactive' | 'active' | 'complete';
-  id: string;
-  title: string;
-  targetName: string;
-  goal: number;
-  progress: number;
-  reward: QuestReward;
-}
-
-export interface DialoguePayload {
-  questId: string;
-  speaker: string;
-  speakerIcon: string;
-  text: string;
-  canAccept: boolean;
-}
-
-export const STARTER_QUEST: QuestDefinition = {
-  id: 'road-bandits',
-  title: 'Bandidos',
-  targetName: 'Bandidos',
-  targetAliases: ['Bandido'],
-  goal: 5,
-  intro: 'Os bandidos estão na estrada. Derrote cinco para ajudar o vilarejo. Aceita?',
-  completionText: 'Bom trabalho. O vilarejo está seguro.',
-  reward: { experience: 120, skillPoints: 3 },
-};
+export type { DialoguePayload, QuestDefinition, QuestReward, QuestSnapshot } from '../types/quest';
 
 export class QuestManager {
   private readonly definitions: readonly QuestDefinition[];
@@ -49,7 +8,7 @@ export class QuestManager {
   private readonly completed = new Set<string>();
   private activeQuestId: string | null = null;
 
-  constructor(definitions: readonly QuestDefinition[] = [STARTER_QUEST]) {
+  constructor(definitions: readonly QuestDefinition[]) {
     this.definitions = definitions;
   }
 
@@ -104,6 +63,10 @@ export class QuestManager {
       speakerIcon,
       text,
       canAccept: !isActive && !isCompleted && this.activeQuestId === null,
+      questStatus: isActive ? 'active' : isCompleted ? 'complete' : 'inactive',
+      progress: currentProgress,
+      goal: definition.goal,
+      reward: { ...definition.reward },
     };
   }
 

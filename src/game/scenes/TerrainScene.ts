@@ -15,17 +15,33 @@ import { BIOMES } from '../config/biomes';
 import { FLOOR_GID_BASE, FLOORS_TILESET_GID_BASE } from '../config/tileset-map';
 import { shouldFade, smoothAlpha } from '../systems/occlusionSystem';
 import type { AlphaMask, TreeOccluder } from '../systems/occlusionSystem';
-import { CombatSystem, type AbilityDefinition, type AbilityHudState, type CombatStyleHudState } from '../systems/combatSystem';
-import { PlayerProgression, type AttributeId, type Attributes } from '../systems/playerProgression';
-import { QuestManager, STARTER_QUEST, type QuestSnapshot } from '../systems/questManager';
-import { NpcActor } from '../entities/NpcActor';
-import { EnemyActor, type EnemyDefinition } from '../entities/EnemyActor';
+import { CombatSystem } from '../systems/combatSystem';
+import type { AbilityDefinition } from '../types/combat';
+import type { GameHudState } from '../types/gameHud';
+export type { GameHudState } from '../types/gameHud';
+import { PlayerProgression, type AttributeId } from '../systems/playerProgression';
+import { QuestManager } from '../systems/questManager';
+import { MinimapSystem } from '../systems/minimapSystem';
+import { STARTER_QUEST } from '../config/quests';
+import { CharacterMotionBlend } from '../systems/characterMotionBlend';
+import { CameraShakeSystem } from '../systems/cameraShakeSystem';
+import { calculateKnockbackDistance } from '../systems/knockbackSystem';
 import {
-  computeRelativeMoveVector,
+  ATTACK_PRESENTATIONS,
+  getAttackAnimationKey,
+  getStationaryAttackAnimationKey,
+  type AttackPresentation,
+} from '../config/attackPresentations';
+import { PlayerCombatController } from '../controllers/PlayerCombatController';
+import { PlayerMovementController } from '../controllers/PlayerMovementController';
+import { NpcActor } from '../entities/NpcActor';
+import { EnemyActor } from '../entities/EnemyActor';
+import { BANDIT_VARIANTS } from '../config/enemies';
+import {
   computeScreenDepth,
+  DIRECTIONAL_FRAME_ORDER,
   getIdleFrameForDirection,
   worldDeltaToScreen,
-  worldVectorToScreenDirection,
   type PlayerDirection,
 } from '../systems/movementControls';
 import {
@@ -92,53 +108,6 @@ interface ActiveChunk {
   obstacles: TreeObstacle[];
 }
 
-export interface HudNpcTarget {
-  id: string;
-  name: string;
-  icon: string;
-}
-
-export interface GameHudState {
-  level: number;
-  xp: number;
-  nextXp: number;
-  health: number;
-  maxHealth: number;
-  stamina: number;
-  maxStamina: number;
-  quest: QuestSnapshot;
-  styles: CombatStyleHudState[];
-  selectedStyleId: string | null;
-  skills: AbilityHudState[];
-  selectedSkill: number | null;
-  skillPoints: number;
-  stats: Attributes;
-  nearNpc: HudNpcTarget | null;
-}
-
-const banditVariant = (genderRow: 0 | 1, direction: PlayerDirection): EnemyDefinition => ({
-  textureKey: 'bandits',
-  targetName: 'Bandido',
-  maxHealth: 50,
-  moveSpeed: 34,
-  aggroRange: 170,
-  attackRange: 34,
-  attackDamage: 8,
-  attackCooldownMs: 1100,
-  respawnDelayMs: 4500,
-  xpReward: 25,
-  scale: 0.5,
-  frame: genderRow * 8 + getIdleFrameForDirection(direction),
-});
-
-const BANDIT_VARIANTS: readonly EnemyDefinition[] = [
-  banditVariant(0, 'south'),
-  banditVariant(0, 'east'),
-  banditVariant(0, 'north'),
-  banditVariant(1, 'south'),
-  banditVariant(1, 'east'),
-];
-
 export type { PlayerDirection };
 
 export class TerrainScene extends Phaser.Scene {
@@ -153,9 +122,21 @@ export class TerrainScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Sprite;
   private shadowLayer!: Phaser.GameObjects.Layer;
   private playerShadow!: ProjectedShadow;
-  private playerFacing: PlayerDirection = 'south';
   private playerFrameOffset = 0;
   private playerRadius = 8;
+  private playerCombat!: PlayerCombatController;
+  private playerMovement!: PlayerMovementController;
+  private readonly playerMotionBlend = new CharacterMotionBlend({
+    characterTextureKey: 'player',
+    scale: 0.5,
+    characterOriginX: 0.5,
+    characterOriginY: CHARACTER_ORIGIN_Y,
+    attackOriginX: 0.5,
+    attackOriginY: 0.85,
+    directionCount: DIRECTIONAL_FRAME_ORDER.length,
+    overlayDepthOffset: 0.01,
+  });
+  private currentPlayerFrameIndex = 0;
 
   // Controles
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
@@ -168,23 +149,6 @@ export class TerrainScene extends Phaser.Scene {
   private lastPlayerCx = -99999;
   private lastPlayerCy = -99999;
   private treeMaskCache = new Map<string, AlphaMask>();
-  private keyF2!: Phaser.Input.Keyboard.Key;
-  private biomeHud!: Phaser.GameObjects.Text;
-  private biomeHudVisible = false;
-  private lastBiomeTileX = -1;
-  private lastBiomeTileY = -1;
-  private currentBiomeName = '';
-
-  // Minimapa Mundial
-  private minimapContainer!: Phaser.GameObjects.Container;
-  private minimapImage!: Phaser.GameObjects.Image;
-  private minimapPlayerDot!: Phaser.GameObjects.Arc;
-  private minimapPlayerRing!: Phaser.GameObjects.Arc;
-  private minimapSpawnDot!: Phaser.GameObjects.Arc;
-  private minimapCoordsText!: Phaser.GameObjects.Text;
-  private minimapVisible = false;
-  private keyM!: Phaser.Input.Keyboard.Key;
-  private readonly MINIMAP_DISP_SIZE = 280;
 
   // Spawn point (em tiles)
   private spawnTileX = 0;
@@ -192,18 +156,14 @@ export class TerrainScene extends Phaser.Scene {
   private readonly progression = new PlayerProgression();
   private readonly combat = new CombatSystem();
   private readonly quests = new QuestManager([STARTER_QUEST]);
+  private minimap!: MinimapSystem;
   private npcs: NpcActor[] = [];
   private enemies: EnemyActor[] = [];
   private combatClock = 0;
   private lastStateEmit = 0;
   private nearNpc: NpcActor | null = null;
   private dialogueOpen = false;
-  private dashRemaining = 0;
-  private dashDirectionX = 0;
-  private dashDirectionY = 0;
-  private dashCooldown = 0;
-  private facingX = 0;
-  private facingY = -1;
+  private uiModalOpen = false;
   private isRightDragging = false;
   private lastRightDragX = 0;
   private cameraRotation = 0;
@@ -215,26 +175,40 @@ export class TerrainScene extends Phaser.Scene {
   }
 
   init(): void {
+    this.playerCombat?.cancel();
+    this.playerMotionBlend.dispose();
     this.config.seed = getRandomSeed();
     this.progression.reset();
     this.combat.reset();
     this.quests.reset();
     this.dialogueOpen = false;
+    this.uiModalOpen = false;
     this.nearNpc = null;
-    this.dashRemaining = 0;
-    this.dashCooldown = 0;
-    this.facingX = 0;
-    this.facingY = -1;
-    this.playerFacing = 'north';
+    this.playerMovement?.reset();
     this.isRightDragging = false;
     this.lastRightDragX = 0;
     this.cameraRotation = 0;
     this.lightAngle = DEFAULT_LIGHT_ANGLE;
     this.lastSyncedCameraRotation = Number.NaN;
+    this.currentPlayerFrameIndex = this.getIdleFrame('north');
   }
 
   create(): void {
+    const motionMetadata = this.cache.json.get('player-lower-body-metadata') as {
+      walkPhaseHorizontalOffsetsByDirection?: number[][];
+    } | undefined;
+    this.playerMotionBlend.setWalkPhaseHorizontalOffsetsByDirection(
+      motionMetadata?.walkPhaseHorizontalOffsetsByDirection,
+    );
     this.generator = new TerrainGenerator(this.config);
+    this.minimap = new MinimapSystem((tileX, tileY) => {
+      const isLand = this.generator.isLand(tileX, tileY);
+      const neighborOffsets = [[-2, 0], [2, 0], [0, -2], [0, 2]] as const;
+      const nearWater = neighborOffsets.some(([dx, dy]) => this.generator.isLand(tileX + dx, tileY + dy) !== isLand);
+      const sample = this.generator.sampleWorld(tileX, tileY, isLand, nearWater);
+      const [red, green, blue] = BIOMES[sample.biome].ground;
+      return `rgb(${red} ${green} ${blue})`;
+    });
     this.playerFrameOffset = 0;
     this.createCombatAnimations();
 
@@ -257,7 +231,7 @@ export class TerrainScene extends Phaser.Scene {
       x: spawnPxX,
       y: spawnPxY,
       texture: 'player',
-      frame: this.getIdleFrame(this.playerFacing),
+      frame: this.getIdleFrame('north'),
       originX: 0.5,
       originY: CHARACTER_ORIGIN_Y,
       baseScale: 0.5,
@@ -270,9 +244,44 @@ export class TerrainScene extends Phaser.Scene {
       shadowLayer: this.shadowLayer,
     }).applyProjection(this.lightAngle, this.cameraRotation);
 
-    this.player = this.add.sprite(spawnPxX, spawnPxY, 'player', this.getIdleFrame(this.playerFacing));
+    this.player = this.add.sprite(spawnPxX, spawnPxY, 'player', this.getIdleFrame('north'));
     configureCharacterSprite(this.player, 0.5);
+    this.playerMovement = new PlayerMovementController({
+      scene: this,
+      getPlayer: () => this.player,
+      getIdleFrame: (direction) => this.getIdleFrame(direction),
+      progression: this.progression,
+      moveWithCollision: (dx, dy) => this.movePlayerWithCollision(dx, dy),
+    });
     this.player.setDepth(computeScreenDepth(spawnPxX, spawnPxY, this.cameraRotation));
+    this.playerCombat = new PlayerCombatController({
+      scene: this,
+      combat: this.combat,
+      progression: this.progression,
+      cameraShake: new CameraShakeSystem(),
+      motionBlend: this.playerMotionBlend,
+      getPlayer: () => this.player,
+      getPlayerShadow: () => this.playerShadow,
+      getPose: () => {
+        const facing = this.playerMovement.facing;
+        return {
+          direction: facing.direction,
+          directionX: facing.x,
+          directionY: facing.y,
+          cameraRotation: this.cameraRotation,
+          frameIndex: this.currentPlayerFrameIndex,
+        };
+      },
+      getEnemies: () => this.enemies,
+      isDialogueOpen: () => this.dialogueOpen || this.uiModalOpen,
+      isPlayerMoving: () => this.isPlayerMoving(),
+      stopDash: () => this.playerMovement.stopDash(),
+      restorePlayer: () => this.restorePlayerAfterAttack(),
+      resolveImpact: (result) => this.resolveAttackImpact(result),
+      emitGameState: (force) => this.emitGameState(force),
+      spawnPunchShockwave: (direction, shockwave) => this.spawnPunchShockwave(direction, shockwave),
+      spawnSwingEffect: (ability) => this.spawnSwingEffect(ability),
+    });
 
     // Câmera principal segue o personagem
     const cam = this.cameras.main;
@@ -285,17 +294,13 @@ export class TerrainScene extends Phaser.Scene {
     this.scale.on('resize', (gameSize: Phaser.Structs.Size) => {
       this.cameras.main.setSize(gameSize.width, gameSize.height);
       this.updateVisibleChunks(true);
-      this.repositionMinimap();
     });
 
     this.updateVisibleChunks(true);
     this.setupInputs();
-    this.setupMinimap();
     this.createActors(spawnPxX, spawnPxY);
     this.setupGameplayEvents();
     this.emitGameState(true);
-    this.biomeHud = this.add.text(12, 12, '', { fontFamily: 'monospace', fontSize: '12px', color: '#ffffff', backgroundColor: '#17221dcc', padding: { x: 6, y: 4 } });
-    this.biomeHud.setScrollFactor(0).setDepth(1000000).setVisible(false);
     this.exposeDebugApi();
 
     EventBus.emit('terrain-ready', {
@@ -363,7 +368,6 @@ export class TerrainScene extends Phaser.Scene {
       { key: 'combat-swing', texture: 'fx-swing', frames: 7, rate: 18 },
       { key: 'combat-impact', texture: 'fx-impact', frames: 8, rate: 18 },
       { key: 'combat-shockwave', texture: 'fx-shockwave', frames: 8, rate: 15 },
-      { key: 'combat-ground-slam', texture: 'fx-ground-slam', frames: 9, rate: 14 },
     ] as const;
 
     for (const animation of animations) {
@@ -375,6 +379,31 @@ export class TerrainScene extends Phaser.Scene {
         repeat: 0,
       });
     }
+
+    Object.values(ATTACK_PRESENTATIONS).forEach((presentation) => {
+      DIRECTIONAL_FRAME_ORDER.forEach((direction, directionIndex) => {
+        const directionBase = directionIndex * presentation.framesPerDirection;
+        const registerAnimation = (key: string, textureKey: string): void => {
+          if (this.anims.exists(key)) return;
+          const frames = presentation.animationFrames.map((frameOffset) => ({
+            key: textureKey,
+            frame: directionBase + frameOffset,
+          }));
+          this.anims.create({
+            key,
+            frames,
+            frameRate: presentation.animationFrameRate ?? 12,
+            repeat: 0,
+          });
+        };
+
+        const movingTextureKey = presentation.motionBlend?.overlayTextureKey ?? presentation.textureKey;
+        registerAnimation(getAttackAnimationKey(presentation, direction), movingTextureKey);
+        if (presentation.stationaryTextureKey) {
+          registerAnimation(getStationaryAttackAnimationKey(presentation, direction), presentation.stationaryTextureKey);
+        }
+      });
+    });
   }
 
   private getIdleFrame(dir: PlayerDirection): number {
@@ -721,8 +750,6 @@ export class TerrainScene extends Phaser.Scene {
     this.loadQueue = [];
     this.config.seed = newSeed ?? (Math.floor(Math.random() * 900000) + 100000);
     this.generator.reseed(this.config.seed);
-    this.lastBiomeTileX = -1;
-    this.lastBiomeTileY = -1;
 
     for (const [key, chunk] of this.loadedChunks.entries()) {
       this.unloadChunk(key, chunk);
@@ -748,11 +775,8 @@ export class TerrainScene extends Phaser.Scene {
     this.cameraRotation = 0;
     this.lastSyncedCameraRotation = Number.NaN;
     this.isRightDragging = false;
-    this.facingX = 0;
-    this.facingY = -1;
-    this.playerFacing = 'north';
+    this.playerMovement.reset();
     this.cameras.main.setRotation(0);
-    this.cameras.main.setFollowOffset(0, 0);
     this.cameras.main.centerOn(spawnPxX, spawnPxY);
 
     this.lastPlayerCx = -99999;
@@ -760,8 +784,6 @@ export class TerrainScene extends Phaser.Scene {
     this.closeDialogue();
     this.updateVisibleChunks(true);
     this.createActors(spawnPxX, spawnPxY);
-    this.generateMinimapTexture();
-    this.updateMinimapSpawn();
     this.emitGameState(true);
     EventBus.emit('terrain-regenerated', this.config.seed);
   }
@@ -776,15 +798,11 @@ export class TerrainScene extends Phaser.Scene {
       this.keyShift = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT);
 
       this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.R).on('down', () => {
-        if (!this.dialogueOpen) this.regenerate();
+        if (!this.dialogueOpen && !this.uiModalOpen) this.regenerate();
       });
       this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE).on('down', () => {
-        if (!this.dialogueOpen) this.regenerate();
+        if (!this.dialogueOpen && !this.uiModalOpen) this.regenerate();
       });
-      this.keyM = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.M);
-      this.keyM.on('down', () => this.toggleMinimap());
-      this.keyF2 = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.F2);
-      this.keyF2.on('down', () => { this.biomeHudVisible = !this.biomeHudVisible; this.biomeHud.setVisible(this.biomeHudVisible); });
     }
 
     // Zoom com a roda do mouse mantido para visualização agradável
@@ -796,9 +814,16 @@ export class TerrainScene extends Phaser.Scene {
     });
 
     this.input.mouse?.disableContextMenu();
+    if (this.game.canvas) {
+      if (document.pointerLockElement === this.game.canvas) document.exitPointerLock?.();
+    }
 
     const stopRightDrag = (): void => {
       this.isRightDragging = false;
+    };
+    const handleWindowBlur = (): void => {
+      stopRightDrag();
+      this.playerCombat.releaseCharge();
     };
 
     const handleWindowPointerUp = (event: PointerEvent): void => {
@@ -808,21 +833,74 @@ export class TerrainScene extends Phaser.Scene {
     };
 
     window.addEventListener('pointerup', handleWindowPointerUp);
-    window.addEventListener('blur', stopRightDrag);
+    window.addEventListener('blur', handleWindowBlur);
+    const handleGameplayKey = (event: KeyboardEvent): void => {
+      if (event.repeat || this.dialogueOpen || this.uiModalOpen) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target?.tagName ?? '')) return;
+
+      const key = event.key.toLowerCase();
+      if (key === 'z') {
+        event.preventDefault();
+        this.playerCombat.startChargedPunch();
+        return;
+      }
+      if (key === 'q') {
+        event.preventDefault();
+        this.startDash();
+        return;
+      }
+      if (key === 'e' && this.nearNpc) {
+        event.preventDefault();
+        this.talkToNearbyNpc();
+        return;
+      }
+
+      const style = this.combat.styles.find((item) => item.hotkey.toLowerCase() === key);
+      if (style) {
+        event.preventDefault();
+        if (!this.dialogueOpen) {
+          this.combat.toggleStyle(style.id);
+          this.emitGameState(true);
+        }
+        return;
+      }
+
+      if (this.combat.activeStyleId !== null) {
+        const abilityIndex = this.combat.findAbilityIndexByKey(key);
+        if (abilityIndex >= 0) {
+          event.preventDefault();
+          this.playerCombat.attackAbility(abilityIndex);
+        }
+      }
+    };
+    const handleGameplayKeyUp = (event: KeyboardEvent): void => {
+      if (event.key.toLowerCase() === 'z') this.playerCombat.releaseCharge();
+    };
+    window.addEventListener('keydown', handleGameplayKey);
+    window.addEventListener('keyup', handleGameplayKeyUp);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.playerCombat.cancel();
+      this.playerMotionBlend.dispose();
       window.removeEventListener('pointerup', handleWindowPointerUp);
-      window.removeEventListener('blur', stopRightDrag);
+      window.removeEventListener('blur', handleWindowBlur);
+      window.removeEventListener('keydown', handleGameplayKey);
+      window.removeEventListener('keyup', handleGameplayKeyUp);
     });
 
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
-      if (this.dialogueOpen) return;
+      if (this.dialogueOpen || this.uiModalOpen) return;
+      if (this.playerCombat.locked) {
+        if (pointer.button === 0 && this.combat.activeStyleId !== null) this.playerCombat.basicAttackClick();
+        return;
+      }
       if (pointer.button === 2 || (pointer.rightButtonDown() && !this.isRightDragging)) {
         this.isRightDragging = true;
         this.lastRightDragX = pointer.x;
-        this.alignFacingToCameraNorth();
+        this.playerMovement.alignToCameraNorth(this.cameraRotation);
       }
       if (pointer.button === 0 && this.combat.activeStyleId !== null) {
-        this.basicAttack();
+        this.playerCombat.basicAttackClick();
       }
     });
 
@@ -833,17 +911,20 @@ export class TerrainScene extends Phaser.Scene {
     });
 
     this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
-      if (this.dialogueOpen || !pointer.rightButtonDown()) {
+      if (this.dialogueOpen || this.uiModalOpen || this.playerCombat.locked) {
         stopRightDrag();
         return;
       }
-      if (!this.isRightDragging) return;
 
-      const rawDx = pointer.x - this.lastRightDragX;
-      this.lastRightDragX = pointer.x;
-      const dx = Phaser.Math.Clamp(rawDx, -64, 64);
-      this.cameraRotation -= dx * 0.0065;
-      this.alignFacingToCameraNorth();
+      if (this.isRightDragging && pointer.rightButtonDown()) {
+        const dx = Phaser.Math.Clamp(pointer.x - this.lastRightDragX, -64, 64);
+        this.lastRightDragX = pointer.x;
+        this.cameraRotation -= dx * 0.0065;
+        this.playerMovement.alignToCameraNorth(this.cameraRotation);
+      } else if (!pointer.rightButtonDown()) {
+        stopRightDrag();
+        if (!this.hasMovementInput()) this.playerMovement.facePointer(pointer, this.cameraRotation);
+      }
     });
 
     EventBus.off('regenerate-world');
@@ -864,6 +945,8 @@ export class TerrainScene extends Phaser.Scene {
       'use-skill',
       'use-skill-key',
       'request-dash',
+      'request-game-state',
+      'set-ui-modal-open',
     ];
     events.forEach((eventName) => EventBus.off(eventName));
 
@@ -887,31 +970,36 @@ export class TerrainScene extends Phaser.Scene {
     EventBus.on('talk-to-village-leader', () => this.talkToNearbyNpc());
 
     EventBus.on('toggle-style', (styleId: string) => {
-      if (this.dialogueOpen) return;
+      if (this.dialogueOpen || this.uiModalOpen) return;
       this.combat.toggleStyle(styleId);
       this.emitGameState(true);
     });
 
     EventBus.on('select-skill', (index: number) => {
-      if (this.dialogueOpen) return;
+      if (this.dialogueOpen || this.uiModalOpen) return;
       if (Number.isInteger(index) && this.combat.selectAbility(index, this.progression)) {
         this.emitGameState(true);
       }
     });
 
     EventBus.on('use-skill', (index: number) => {
-      this.attack(index);
+      this.playerCombat.attackAbility(index);
     });
 
     EventBus.on('use-skill-key', (key: string) => {
       if (typeof key !== 'string') return;
       const index = this.combat.findAbilityIndexByKey(key);
       if (index >= 0) {
-        this.attack(index);
+        this.playerCombat.attackAbility(index);
       }
     });
 
     EventBus.on('request-dash', () => this.startDash());
+    EventBus.on('request-game-state', () => this.emitGameState(true));
+    EventBus.on('set-ui-modal-open', (open: boolean) => {
+      this.uiModalOpen = Boolean(open);
+      if (this.uiModalOpen) this.playerMovement.stopDash();
+    });
 
     EventBus.on('spend-stat', (stat: AttributeId) => {
       if (this.progression.spendAttribute(stat)) {
@@ -928,7 +1016,7 @@ export class TerrainScene extends Phaser.Scene {
 
   private resumePlayerInput(): void {
     this.dialogueOpen = false;
-    this.dashRemaining = 0;
+    this.playerMovement.stopDash();
     this.input.keyboard?.resetKeys();
 
     // The dialogue buttons can take focus from Phaser's canvas. Restore it so
@@ -941,7 +1029,7 @@ export class TerrainScene extends Phaser.Scene {
   }
 
   private talkToNearbyNpc(): void {
-    if (!this.nearNpc || this.dialogueOpen) return;
+    if (!this.nearNpc || this.dialogueOpen || this.uiModalOpen || this.playerCombat.active) return;
     this.dialogueOpen = true;
     const payload = this.quests.getDialogue(this.nearNpc.name, this.nearNpc.icon, this.nearNpc.questId);
     EventBus.emit('dialogue', payload);
@@ -949,19 +1037,17 @@ export class TerrainScene extends Phaser.Scene {
   }
 
   private startDash(): void {
-    if (this.dialogueOpen) return;
-    if (this.time.now < this.dashCooldown) return;
-    if (!this.progression.spendStamina(this.progression.dashStaminaCost)) return;
-
+    if (this.dialogueOpen || this.uiModalOpen || this.playerCombat.locked) return;
     const forwardInput = Number(this.keyW?.isDown || this.cursors?.up?.isDown) - Number(this.keyS?.isDown || this.cursors?.down?.isDown);
     const strafeInput = Number(this.keyD?.isDown || this.cursors?.right?.isDown) - Number(this.keyA?.isDown || this.cursors?.left?.isDown);
-    const camForwardX = -Math.sin(this.cameraRotation);
-    const camForwardY = -Math.cos(this.cameraRotation);
-    const { moveX, moveY } = computeRelativeMoveVector(camForwardX, camForwardY, forwardInput, strafeInput);
-    this.dashDirectionX = moveX !== 0 || moveY !== 0 ? moveX : this.facingX;
-    this.dashDirectionY = moveX !== 0 || moveY !== 0 ? moveY : this.facingY;
-    this.dashRemaining = 0.15;
-    this.dashCooldown = this.time.now + this.progression.dashCooldownMs;
+    const started = this.playerMovement.startDash(
+      forwardInput,
+      strafeInput,
+      this.time.now,
+      this.cameraRotation,
+      this.isRightMouseMode(),
+    );
+    if (!started) return;
     this.playCombatEffect('fx-shockwave', 'combat-shockwave', this.player.x, this.player.y - 10, 0.46, -this.cameraRotation);
     this.emitGameState(true);
   }
@@ -972,7 +1058,7 @@ export class TerrainScene extends Phaser.Scene {
         for (const dy of [-r, r]) {
           const px = x + dx * TILE_SIZE;
           const py = y + dy * TILE_SIZE;
-          if (this.generator.isWalkable(Math.floor(px / TILE_SIZE), Math.floor(py / TILE_SIZE))) {
+          if (this.isEnemyWalkable(px, py)) {
             return { x: px, y: py };
           }
         }
@@ -996,7 +1082,6 @@ export class TerrainScene extends Phaser.Scene {
     const leader = new NpcActor(this, {
       id: 'village-leader',
       name: 'LÍDER DO VILAREJO',
-      labelName: 'LÍDER',
       x: leaderSpot.x,
       y: leaderSpot.y,
       icon: '/assets/character/generated/pixel-native/village-leader-portrait.png',
@@ -1023,6 +1108,7 @@ export class TerrainScene extends Phaser.Scene {
     if (!force && this.time.now - this.lastStateEmit < 120) return;
     this.lastStateEmit = this.time.now;
     const snapshot = this.progression.snapshot();
+    const facing = this.playerMovement.facing;
     const state: GameHudState = {
       level: snapshot.level,
       xp: snapshot.xp,
@@ -1031,6 +1117,8 @@ export class TerrainScene extends Phaser.Scene {
       maxHealth: snapshot.maxHealth,
       stamina: snapshot.stamina,
       maxStamina: snapshot.maxStamina,
+      mana: snapshot.mana,
+      maxMana: snapshot.maxMana,
       quest: this.quests.current,
       styles: this.combat.getStyleHudStates(),
       selectedStyleId: this.combat.activeStyleId,
@@ -1039,6 +1127,18 @@ export class TerrainScene extends Phaser.Scene {
       skillPoints: snapshot.skillPoints,
       stats: snapshot.stats,
       nearNpc: this.nearNpc ? { id: this.nearNpc.id, name: this.nearNpc.name, icon: this.nearNpc.icon } : null,
+      minimap: this.minimap.getSnapshot(
+        this.player.x / TILE_SIZE,
+        this.player.y / TILE_SIZE,
+        [
+          ...this.npcs.map((npc) => ({ id: npc.id, kind: 'npc' as const, x: npc.x / TILE_SIZE, y: npc.y / TILE_SIZE })),
+          ...this.enemies
+            .filter((enemy) => enemy.alive)
+            .map((enemy) => ({ id: enemy.id, kind: 'enemy' as const, x: enemy.x / TILE_SIZE, y: enemy.y / TILE_SIZE })),
+        ],
+        this.time.now,
+        Math.atan2(facing.x, -facing.y) * (180 / Math.PI),
+      ),
     };
     EventBus.emit('game-state', state);
   }
@@ -1046,28 +1146,107 @@ export class TerrainScene extends Phaser.Scene {
   private awardExperience(amount: number): void {
     const gainedLevels = this.progression.addExperience(amount);
     gainedLevels.forEach((newLevel) => {
-      EventBus.emit('notice', `Nível ${newLevel}! Vida e estamina restauradas.`);
+      EventBus.emit('notice', `Nível ${newLevel}! +1 ponto de atributo. Vida e estamina restauradas.`);
     });
+    if (gainedLevels.length > 0) this.emitGameState(true);
   }
 
   private spawnSwingEffect(ability: AbilityDefinition): void {
     const distance = Math.min(28, ability.range * 0.45);
-    const hitX = this.player.x + this.facingX * distance;
-    const hitY = this.player.y - 12 + this.facingY * distance;
-    const rotation = Math.atan2(this.facingY, this.facingX) - this.cameraRotation;
+    const { x: facingX, y: facingY } = this.playerMovement.facing;
+    const hitX = this.player.x + facingX * distance;
+    const hitY = this.player.y - 12 + facingY * distance;
+    const rotation = Math.atan2(facingY, facingX) - this.cameraRotation;
     this.playCombatEffect('fx-swing', 'combat-swing', hitX, hitY, 0.64, rotation);
   }
 
-  private spawnImpactEffect(ability: AbilityDefinition, x: number, y: number): void {
-    const heavy = ability.id === 'hammer';
+  private spawnImpactEffect(x: number, y: number): void {
     this.playCombatEffect(
-      heavy ? 'fx-ground-slam' : 'fx-impact',
-      heavy ? 'combat-ground-slam' : 'combat-impact',
+      'fx-impact',
+      'combat-impact',
       x,
       y - 6,
-      heavy ? 0.78 : 0.64,
+      0.64,
       -this.cameraRotation,
     );
+  }
+
+  private spawnPunchShockwave(
+    direction: { x: number; y: number },
+    shockwave: NonNullable<AttackPresentation['shockwave']>,
+  ): void {
+    const magnitude = Math.hypot(direction.x, direction.y) || 1;
+    const vectorX = direction.x / magnitude;
+    const vectorY = direction.y / magnitude;
+    const originX = this.player.x + vectorX * 10;
+    const originY = this.player.y + vectorY * 10;
+    const targetX = this.player.x + vectorX * shockwave.travelDistance;
+    const targetY = this.player.y + vectorY * shockwave.travelDistance;
+    const screenVector = worldDeltaToScreen(vectorX, vectorY, this.cameraRotation);
+    const rotation = Math.atan2(screenVector.y, screenVector.x);
+    const wave = this.add.sprite(originX, originY, 'fx-shockwave', 0)
+      .setOrigin(0.5, 0.5)
+      .setScale(shockwave.startScale)
+      .setAlpha(0.92)
+      .setRotation(rotation)
+      .setDepth(computeScreenDepth(originX, originY, this.cameraRotation) + 5);
+
+    wave.play('combat-shockwave');
+    this.tweens.add({
+      targets: wave,
+      x: targetX,
+      y: targetY,
+      scaleX: shockwave.endScale,
+      scaleY: shockwave.endScale,
+      alpha: 0,
+      duration: shockwave.durationMs,
+      ease: 'Quad.Out',
+      onUpdate: () => wave.setDepth(computeScreenDepth(wave.x, wave.y, this.cameraRotation) + 5),
+      onComplete: () => wave.destroy(),
+    });
+  }
+
+  private resolveAttackImpact(result: ReturnType<CombatSystem['tryAttack']>): boolean {
+    if (result.status !== 'hit') {
+      this.emitGameState(true);
+      return false;
+    }
+
+    const target = this.enemies.find((enemy) => enemy.id === result.targetId);
+    if (!target?.alive) {
+      this.emitGameState(true);
+      return false;
+    }
+
+    this.spawnImpactEffect(target.x, target.y);
+    if (target.receiveDamage(result.damage)) {
+      this.handleEnemyDefeat(target, result.ability);
+    } else {
+      const dx = target.x - this.player.x;
+      const dy = target.y - this.player.y;
+      target.applyKnockback(dx, dy, result.knockbackForce, result.maxKnockbackDistance);
+    }
+    this.emitGameState(true);
+    return true;
+  }
+
+  private restorePlayerAfterAttack(): void {
+    const frameIndex = this.currentPlayerFrameIndex;
+    if (this.playerMotionBlend.active) {
+      this.playerMotionBlend.finish(this.player, frameIndex);
+    } else {
+      this.player
+        .setTexture('player')
+        .setFrame(frameIndex)
+        .setVisible(true)
+        .setRotation(-this.cameraRotation);
+      configureCharacterSprite(this.player, 0.5);
+    }
+    this.playerShadow
+      .setTexture('player', frameIndex)
+      .setOrigin(0.5, CHARACTER_ORIGIN_Y)
+      .setPosition(this.player.x, this.player.y)
+      .applyProjection(this.lightAngle, this.cameraRotation);
   }
 
   private playCombatEffect(texture: string, animation: string, x: number, y: number, scale: number, rotation: number): void {
@@ -1080,43 +1259,8 @@ export class TerrainScene extends Phaser.Scene {
     effect.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => effect.destroy());
   }
 
-  private basicAttack(): void {
-    if (this.dialogueOpen || this.combat.activeStyleId === null) return;
-    const result = this.combat.tryBasicAttack(
-      this.time.now,
-      this.progression,
-      { x: this.player.x, y: this.player.y },
-      { x: this.facingX, y: this.facingY },
-      this.enemies,
-    );
-    this.handleAttackResult(result);
-  }
-
-  private attack(skillIndex: number): void {
-    if (this.dialogueOpen) return;
-    const result = this.combat.tryAttack(
-      skillIndex,
-      this.time.now,
-      this.progression,
-      { x: this.player.x, y: this.player.y },
-      { x: this.facingX, y: this.facingY },
-      this.enemies,
-    );
-    this.handleAttackResult(result);
-  }
-
-  private handleAttackResult(result: ReturnType<CombatSystem['tryAttack']>): void {
-    if (result.status === 'blocked') return;
-
-    this.spawnSwingEffect(result.ability);
-    if (result.status === 'hit') {
-      const target = this.enemies.find((enemy) => enemy.id === result.targetId);
-      if (target) this.spawnImpactEffect(result.ability, target.x, target.y);
-      if (target && target.receiveDamage(result.damage)) {
-        this.handleEnemyDefeat(target, result.ability);
-      }
-    }
-    this.emitGameState(true);
+  private isPlayerMoving(): boolean {
+    return this.playerMovement.isMoving;
   }
 
   private handleEnemyDefeat(enemy: EnemyActor, ability: AbilityDefinition): void {
@@ -1155,27 +1299,60 @@ export class TerrainScene extends Phaser.Scene {
     if (this.progression.stamina < this.progression.maxStamina) {
       this.progression.recoverStamina(dt * this.progression.staminaRegenPerSecond);
     }
+    if (this.progression.mana < this.progression.maxMana) {
+      this.progression.recoverMana(dt * this.progression.manaRegenPerSecond);
+    }
 
-    const canStepTo = (wx: number, wy: number): boolean => (
-      this.generator.isWalkable(Math.floor(wx / TILE_SIZE), Math.floor(wy / TILE_SIZE))
-    );
+    const canStepTo = (wx: number, wy: number): boolean => this.isEnemyWalkable(wx, wy);
 
     for (const npc of this.npcs) {
       npc.updateOrientation(this.player.x, this.player.y, this.cameraRotation, this.lightAngle);
     }
 
     for (const enemy of this.enemies) {
-      enemy.updateAI(dt, this.combatClock, this.player.x, this.player.y, this.cameraRotation, this.lightAngle, canStepTo, (damage) => {
-        const defeated = this.progression.takeDamage(damage);
-        this.player.setTint(0xff5454);
-        this.time.delayedCall(130, () => {
-          if (this.player.active) this.player.clearTint();
-        });
-        if (defeated) {
-          this.player.setPosition(this.spawnTileX * TILE_SIZE + 8, this.spawnTileY * TILE_SIZE + 8);
-          EventBus.emit('notice', 'Você foi derrotado e voltou ao ponto de partida.');
-        }
-        this.emitGameState(true);
+      const nearbyAllies = this.enemies
+        .filter((ally) => ally !== enemy && ally.alive)
+        .map((ally) => ({ x: ally.x, y: ally.y }));
+
+      enemy.updateAI({
+        deltaSeconds: dt,
+        nowMs: this.combatClock,
+        player: { x: this.player.x, y: this.player.y },
+        cameraRotation: this.cameraRotation,
+        lightAngle: this.lightAngle,
+        canStepTo,
+        hasLineOfSight: (fromX, fromY, toX, toY) => this.hasEnemyLineOfSight(fromX, fromY, toX, toY),
+        nearbyAllies,
+        onAttackPlayer: (damage) => {
+          const defeated = this.progression.takeDamage(damage);
+          this.player.setTint(0xff5454);
+          this.time.delayedCall(130, () => {
+            if (this.player.active) this.player.clearTint();
+          });
+          if (defeated) {
+            this.playerMovement.resetKnockback();
+            this.player.setPosition(this.spawnTileX * TILE_SIZE + 8, this.spawnTileY * TILE_SIZE + 8);
+            EventBus.emit('notice', 'Você foi derrotado e voltou ao ponto de partida.');
+          } else {
+            const attributes = this.progression.attributes;
+            const distance = calculateKnockbackDistance(
+              enemy.definition.attackKnockbackForce ?? 18,
+              {
+                health: this.progression.health,
+                maxHealth: this.progression.maxHealth,
+                resistance: attributes.defense,
+                knockbackResistance: Math.min(0.55, attributes.defense * 0.04),
+              },
+              enemy.definition.attackKnockbackDistance ?? 36,
+            );
+            this.playerMovement.applyKnockback(
+              this.player.x - enemy.x,
+              this.player.y - enemy.y,
+              distance,
+            );
+          }
+          this.emitGameState(true);
+        },
       });
     }
 
@@ -1185,8 +1362,7 @@ export class TerrainScene extends Phaser.Scene {
   /**
    * Verifica colisão do círculo do jogador com troncos de árvores e rochas ativas nos chunks vizinhos.
    */
-  private checkObstacleCollision(targetX: number, targetY: number): boolean {
-    const pRadius = this.playerRadius;
+  private checkObstacleCollision(targetX: number, targetY: number, entityRadius = this.playerRadius): boolean {
     const playerCx = Math.floor(targetX / CHUNK_PIXELS);
     const playerCy = Math.floor(targetY / CHUNK_PIXELS);
 
@@ -1198,7 +1374,7 @@ export class TerrainScene extends Phaser.Scene {
         for (const obs of chunk.obstacles) {
           const dx = targetX - obs.x;
           const dy = targetY - obs.y;
-          const minDist = pRadius + obs.r;
+          const minDist = entityRadius + obs.r;
           if (dx * dx + dy * dy < minDist * minDist) {
             return true; // Colidiu com tronco ou rocha
           }
@@ -1207,6 +1383,37 @@ export class TerrainScene extends Phaser.Scene {
     }
 
     return false;
+  }
+
+  private isEnemyWalkable(x: number, y: number): boolean {
+    return this.generator.isWalkable(Math.floor(x / TILE_SIZE), Math.floor(y / TILE_SIZE))
+      && !this.checkObstacleCollision(x, y, 7);
+  }
+
+  private hasEnemyLineOfSight(fromX: number, fromY: number, toX: number, toY: number): boolean {
+    const distance = Math.hypot(toX - fromX, toY - fromY);
+    const steps = Math.ceil(distance / (TILE_SIZE * 0.45));
+    for (let step = 1; step < steps; step++) {
+      const progress = step / steps;
+      const x = fromX + (toX - fromX) * progress;
+      const y = fromY + (toY - fromY) * progress;
+      if (!this.isEnemyWalkable(x, y)) return false;
+    }
+    return true;
+  }
+
+  private movePlayerWithCollision(dx: number, dy: number): { x: number; y: number } {
+    const startX = this.player.x;
+    const startY = this.player.y;
+    const nextX = startX + dx;
+    if (this.isWalkable(nextX, startY) && !this.checkObstacleCollision(nextX, startY)) {
+      this.player.x = nextX;
+    }
+    const nextY = this.player.y + dy;
+    if (this.isWalkable(this.player.x, nextY) && !this.checkObstacleCollision(this.player.x, nextY)) {
+      this.player.y = nextY;
+    }
+    return { x: this.player.x - startX, y: this.player.y - startY };
   }
 
   /**
@@ -1234,185 +1441,6 @@ export class TerrainScene extends Phaser.Scene {
       if (!this.generator.isWalkable(tileX, tileY)) return false;
     }
     return true;
-  }
-
-  private generateMinimapTexture(): void {
-    const size = 200;
-    let canvasTex: Phaser.Textures.CanvasTexture;
-    if (this.textures.exists('world-minimap-tex')) {
-      canvasTex = this.textures.get('world-minimap-tex') as Phaser.Textures.CanvasTexture;
-    } else {
-      canvasTex = this.textures.createCanvas('world-minimap-tex', size, size)!;
-    }
-    const ctx = canvasTex.getContext();
-    const imgData = ctx.createImageData(size, size);
-    const data = imgData.data;
-    const step = WORLD_SIZE / size;
-    const landGrid: boolean[][] = [];
-
-    for (let py = 0; py < size; py++) {
-      landGrid[py] = [];
-      for (let px = 0; px < size; px++) {
-        landGrid[py][px] = this.generator.isLand(Math.floor(px * step), Math.floor(py * step));
-      }
-    }
-
-    for (let py = 0; py < size; py++) {
-      for (let px = 0; px < size; px++) {
-        const wx = Math.floor(px * step);
-        const wy = Math.floor(py * step);
-        const land = landGrid[py][px];
-        let nearShore = false;
-        for (let oy = -1; oy <= 1 && !nearShore; oy++) {
-          for (let ox = -1; ox <= 1; ox++) {
-            const nx = px + ox;
-            const ny = py + oy;
-            if (nx < 0 || ny < 0 || nx >= size || ny >= size) continue;
-            if (land ? !landGrid[ny][nx] : landGrid[ny][nx]) { nearShore = true; break; }
-          }
-        }
-        const sample = this.generator.sampleWorld(wx, wy, land, nearShore);
-        const color = BIOMES[sample.biome].minimap;
-        const idx = (py * size + px) * 4;
-        data[idx] = color[0];
-        data[idx + 1] = color[1];
-        data[idx + 2] = color[2];
-        data[idx + 3] = 255;
-      }
-    }
-    ctx.putImageData(imgData, 0, 0);
-    canvasTex.refresh();
-  }
-
-  private setupMinimap(): void {
-    this.generateMinimapTexture();
-
-    const W = this.scale.width;
-    const H = this.scale.height;
-    const centerX = W / 2;
-    const centerY = H / 2;
-    const boxW = 340;
-    const boxH = 410;
-
-    this.minimapContainer = this.add.container(centerX, centerY);
-    this.minimapContainer.setDepth(999999);
-    this.minimapContainer.setScrollFactor(0);
-    this.minimapContainer.setVisible(false);
-
-    // Fundo escuro com estilo RPG
-    const bg = this.add.rectangle(0, 0, boxW, boxH, 0x0c1322, 0.94);
-    const border = this.add.rectangle(0, 0, boxW + 2, boxH + 2);
-    border.setStrokeStyle(2, 0x5a9a6b, 1);
-
-    // Cabeçalho
-    const title = this.add.text(0, -180, '🗺️ MAPA MUNDIAL', {
-      fontFamily: 'sans-serif',
-      fontSize: '15px',
-      color: '#ffd166',
-      fontStyle: 'bold',
-    }).setOrigin(0.5, 0.5);
-
-    const subtitle = this.add.text(0, -162, 'Extensão Total: 5.000 × 5.000 Tiles', {
-      fontFamily: 'sans-serif',
-      fontSize: '11px',
-      color: '#94a3b8',
-    }).setOrigin(0.5, 0.5);
-
-    // Imagem do minimapa
-    this.minimapImage = this.add.image(0, -10, 'world-minimap-tex');
-    this.minimapImage.setDisplaySize(this.MINIMAP_DISP_SIZE, this.MINIMAP_DISP_SIZE);
-
-    // Moldura interna do mapa
-    const mapFrame = this.add.rectangle(0, -10, this.MINIMAP_DISP_SIZE + 2, this.MINIMAP_DISP_SIZE + 2);
-    mapFrame.setStrokeStyle(1, 0x223344, 1);
-
-    // Marcador de Spawn
-    const sx = (this.spawnTileX * TILE_SIZE) / WORLD_PIXELS;
-    const sy = (this.spawnTileY * TILE_SIZE) / WORLD_PIXELS;
-    const mapLeft = -this.MINIMAP_DISP_SIZE / 2;
-    const mapTop = -10 - this.MINIMAP_DISP_SIZE / 2;
-
-    this.minimapSpawnDot = this.add.circle(mapLeft + sx * this.MINIMAP_DISP_SIZE, mapTop + sy * this.MINIMAP_DISP_SIZE, 4, 0x00e5ff);
-    this.minimapSpawnDot.setStrokeStyle(1, 0xffffff);
-
-    // Marcador do Jogador (ponto dourado + anel pulsante)
-    this.minimapPlayerRing = this.add.circle(0, 0, 7, 0xffea75, 0.35);
-    this.minimapPlayerRing.setStrokeStyle(1.5, 0xffea75);
-
-    this.minimapPlayerDot = this.add.circle(0, 0, 4, 0xffdd00);
-    this.minimapPlayerDot.setStrokeStyle(1, 0x000000);
-
-    // Texto de coordenadas e bioma
-    this.minimapCoordsText = this.add.text(0, 145, 'Carregando coordenadas...', {
-      fontFamily: 'sans-serif',
-      fontSize: '11px',
-      color: '#ffffff',
-    }).setOrigin(0.5, 0.5);
-
-    // Dicas de atalho
-    const footerText = this.add.text(0, 172, '[M] Fechar Mapa   •   [R] Novo Mundo', {
-      fontFamily: 'sans-serif',
-      fontSize: '11px',
-      color: '#ffd166',
-    }).setOrigin(0.5, 0.5);
-
-    this.minimapContainer.add([
-      border, bg, title, subtitle,
-      this.minimapImage, mapFrame,
-      this.minimapSpawnDot,
-      this.minimapPlayerRing, this.minimapPlayerDot,
-      this.minimapCoordsText, footerText
-    ]);
-  }
-
-  private repositionMinimap(): void {
-    if (!this.minimapContainer) return;
-    this.minimapContainer.setPosition(this.scale.width / 2, this.scale.height / 2);
-  }
-
-  private updateMinimapSpawn(): void {
-    if (!this.minimapSpawnDot) return;
-    const sx = (this.spawnTileX * TILE_SIZE) / WORLD_PIXELS;
-    const sy = (this.spawnTileY * TILE_SIZE) / WORLD_PIXELS;
-    const mapLeft = -this.MINIMAP_DISP_SIZE / 2;
-    const mapTop = -10 - this.MINIMAP_DISP_SIZE / 2;
-    this.minimapSpawnDot.setPosition(mapLeft + sx * this.MINIMAP_DISP_SIZE, mapTop + sy * this.MINIMAP_DISP_SIZE);
-  }
-
-  private toggleMinimap(): void {
-    this.minimapVisible = !this.minimapVisible;
-    this.minimapContainer.setVisible(this.minimapVisible);
-  }
-
-  private updateMinimap(time: number): void {
-    const tx = Math.floor(this.player.x / TILE_SIZE);
-    const ty = Math.floor(this.player.y / TILE_SIZE);
-    if (this.biomeHudVisible || this.minimapVisible) {
-      if (tx !== this.lastBiomeTileX || ty !== this.lastBiomeTileY) {
-        this.lastBiomeTileX = tx;
-        this.lastBiomeTileY = ty;
-        this.currentBiomeName = this.generator.getBiomeName(tx, ty);
-      }
-      if (this.biomeHudVisible && this.biomeHud) this.biomeHud.setText(`${this.currentBiomeName}  (${tx}, ${ty})`);
-    }
-    if (!this.minimapVisible) return;
-
-    const nx = Phaser.Math.Clamp(this.player.x / WORLD_PIXELS, 0, 1);
-    const ny = Phaser.Math.Clamp(this.player.y / WORLD_PIXELS, 0, 1);
-    const mapLeft = -this.MINIMAP_DISP_SIZE / 2;
-    const mapTop = -10 - this.MINIMAP_DISP_SIZE / 2;
-
-    const dotX = mapLeft + nx * this.MINIMAP_DISP_SIZE;
-    const dotY = mapTop + ny * this.MINIMAP_DISP_SIZE;
-
-    this.minimapPlayerDot.setPosition(dotX, dotY);
-    this.minimapPlayerRing.setPosition(dotX, dotY);
-
-    const pulse = 1.0 + Math.sin(time * 0.007) * 0.35;
-    this.minimapPlayerRing.setScale(pulse);
-    this.minimapPlayerRing.setAlpha(0.65 - Math.sin(time * 0.007) * 0.25);
-
-    this.minimapCoordsText.setText(`Pos: ${tx}, ${ty}  •  ${this.currentBiomeName}`);
   }
 
   private spawnLeafParticles(x: number, y: number, dirX: number, dirY: number, count = 5): void {
@@ -1505,10 +1533,22 @@ export class TerrainScene extends Phaser.Scene {
     this.spawnLeafParticles(bush.image.x, bush.image.y - 6, moveX, moveY, isEntry ? 5 : 3);
   }
 
-  private alignFacingToCameraNorth(): void {
-    this.facingX = -Math.sin(this.cameraRotation);
-    this.facingY = -Math.cos(this.cameraRotation);
-    this.playerFacing = 'north';
+  private hasMovementInput(): boolean {
+    return Boolean(
+      this.keyW?.isDown
+      || this.keyA?.isDown
+      || this.keyS?.isDown
+      || this.keyD?.isDown
+      || this.cursors?.up?.isDown
+      || this.cursors?.left?.isDown
+      || this.cursors?.down?.isDown
+      || this.cursors?.right?.isDown
+      || this.playerMovement?.isDashing,
+    );
+  }
+
+  private isRightMouseMode(): boolean {
+    return this.isRightDragging && this.input.activePointer.rightButtonDown();
   }
 
   private createTreeSway(): TreeSway {
@@ -1549,16 +1589,19 @@ export class TerrainScene extends Phaser.Scene {
     cam.setRotation(this.cameraRotation);
     this.syncBillboardAndShadowTransforms(time);
 
-    if (this.dialogueOpen || !this.input.activePointer.rightButtonDown()) {
+    if (this.dialogueOpen || this.uiModalOpen || !this.input.activePointer.rightButtonDown()) {
       this.isRightDragging = false;
     }
 
-    if (this.isRightDragging) {
-      this.alignFacingToCameraNorth();
-      return;
-    }
+    if (this.playerCombat.locked) return;
 
-    this.playerFacing = worldVectorToScreenDirection(this.facingX, this.facingY, this.cameraRotation);
+    this.playerMovement.updateFacing(
+      this.input.activePointer,
+      this.cameraRotation,
+      this.isRightMouseMode(),
+      this.hasMovementInput(),
+      this.dialogueOpen || this.uiModalOpen,
+    );
   }
 
   override update(time: number, delta: number): void {
@@ -1567,75 +1610,43 @@ export class TerrainScene extends Phaser.Scene {
     const dt = delta / 1000;
     this.updatePointerAimAndCamera(time);
 
-    const isDashing = this.dashRemaining > 0;
-    const isRunning = Boolean(this.keyShift?.isDown && this.progression.stamina > 0 && !this.dialogueOpen && !isDashing);
-    const baseSpeed = isDashing ? 540 : isRunning ? 185 : 115;
-
-    // ── 1. LEITURA DOS COMANDOS DE DIREÇÃO RELATIVOS À CÂMERA ──────────────
-    let moveX = 0;
-    let moveY = 0;
-
-    if (!this.dialogueOpen) {
-      const forwardInput = Number(this.keyW?.isDown || this.cursors?.up?.isDown) - Number(this.keyS?.isDown || this.cursors?.down?.isDown);
-      const strafeInput = Number(this.keyD?.isDown || this.cursors?.right?.isDown) - Number(this.keyA?.isDown || this.cursors?.left?.isDown);
-      const camForwardX = -Math.sin(this.cameraRotation);
-      const camForwardY = -Math.cos(this.cameraRotation);
-      const relativeMove = computeRelativeMoveVector(camForwardX, camForwardY, forwardInput, strafeInput);
-      moveX = relativeMove.moveX;
-      moveY = relativeMove.moveY;
+    const attackLocked = this.playerCombat.locked;
+    const movement = this.playerMovement.update(delta, time, this.cameraRotation, {
+      forward: Number(this.keyW?.isDown || this.cursors?.up?.isDown) - Number(this.keyS?.isDown || this.cursors?.down?.isDown),
+      strafe: Number(this.keyD?.isDown || this.cursors?.right?.isDown) - Number(this.keyA?.isDown || this.cursors?.left?.isDown),
+      sprint: Boolean(this.keyShift?.isDown),
+      dialogueOpen: this.dialogueOpen || this.uiModalOpen,
+      attackLocked,
+      rightMouseMode: this.isRightMouseMode(),
+    });
+    const isMoving = movement.hasMoveVector;
+    this.currentPlayerFrameIndex = movement.frameIndex;
+    if (this.playerMotionBlend.active) {
+      this.player.setFrame(this.currentPlayerFrameIndex);
+    } else if (!this.playerCombat.active) {
+      this.player.setTexture('player').setFrame(this.currentPlayerFrameIndex);
     }
-    if (isDashing) {
-      moveX = this.dashDirectionX;
-      moveY = this.dashDirectionY;
-    }
-
-    const isMoving = moveX !== 0 || moveY !== 0;
-    if (isMoving && !this.isRightDragging) {
-      const moveLength = Math.hypot(moveX, moveY);
-      this.facingX = moveX / moveLength;
-      this.facingY = moveY / moveLength;
-      this.playerFacing = worldVectorToScreenDirection(this.facingX, this.facingY, this.cameraRotation);
-    }
-
-    // ── 2. MOVIMENTAÇÃO COM COLISÃO SUAVE E DESLIZAMENTO (SLIDE COLLISION) ──
-    if (isMoving) {
-      const dx = moveX * baseSpeed * dt;
-      const dy = moveY * baseSpeed * dt;
-      if (isRunning) this.progression.spendStamina(dt * 20);
-
-      // Pé do personagem (ponto de contato com chão)
-      const footX = this.player.x;
-      const footY = this.player.y;
-
-      // Movimento no eixo X
-      const tryX = footX + dx;
-      if (this.isWalkable(tryX, footY) && !this.checkObstacleCollision(tryX, footY)) {
-        this.player.x = tryX;
-      }
-
-      // Movimento no eixo Y
-      const newFootX = this.player.x;
-      const tryFootY = footY + dy;
-      if (this.isWalkable(newFootX, tryFootY) && !this.checkObstacleCollision(newFootX, tryFootY)) {
-        this.player.y = tryFootY;
-      }
-
-    }
-    const walkPhase = isMoving ? 1 + (Math.floor(time / (isRunning ? 95 : 140)) % 8) : 0;
-    const frameIndex = walkPhase * 8 + this.getIdleFrame(this.playerFacing);
-    this.player.setFrame(frameIndex);
-    this.dashRemaining = Math.max(0, this.dashRemaining - dt);
-
-    // Sincroniza sombra projetada do sprite do personagem e rotação 3D vertical com a câmera
-    this.playerShadow
-      .setPosition(this.player.x, this.player.y)
-      .setFrame(this.player.frame.name)
-      .applyProjection(this.lightAngle, this.cameraRotation);
-    this.player.setRotation(-this.cameraRotation);
 
     // ── 3. SISTEMA DE PROFUNDIDADE RELATIVO À CÂMERA (3D BILLBOARD SORTING) ──
     const playerDepth = computeScreenDepth(this.player.x, this.player.y, this.cameraRotation);
-    this.player.setDepth(playerDepth);
+    this.player.setRotation(-this.cameraRotation).setDepth(playerDepth);
+    this.playerMotionBlend.sync(
+      this.player,
+      this.currentPlayerFrameIndex,
+      -this.cameraRotation,
+      playerDepth,
+    );
+
+    // Mantém sombra usando o golpe completo enquanto corpo visível combina braços e pernas.
+    const blendShadowFrame = this.playerMotionBlend.shadowFrame;
+    this.playerShadow
+      .setPosition(this.player.x, this.player.y)
+      .setTexture(
+        blendShadowFrame?.textureKey ?? this.player.texture.key,
+        blendShadowFrame?.frame ?? this.player.frame.name,
+      )
+      .setOrigin(0.5, blendShadowFrame || this.player.texture.key !== 'player' ? 0.85 : CHARACTER_ORIGIN_Y)
+      .applyProjection(this.lightAngle, this.cameraRotation);
 
     this.updateCombat(delta);
 
@@ -1655,7 +1666,7 @@ export class TerrainScene extends Phaser.Scene {
           const bush = bushState.image;
           if (Math.abs(bush.x - playerFeetX) > BUSH_RADIUS || Math.abs((bush.y - 8) - playerFeetY) > BUSH_RADIUS) {
             if (bushState.wasInRange) {
-              this.rustleBush(bushState, moveX, moveY, false);
+              this.rustleBush(bushState, movement.moveX, movement.moveY, false);
               bushState.wasInRange = false;
             }
             continue;
@@ -1668,11 +1679,11 @@ export class TerrainScene extends Phaser.Scene {
 
           // Detecta ENTRADA (estava fora, agora dentro e se movendo)
           if (inRange && !wasInRange && isMoving) {
-            this.rustleBush(bushState, moveX, moveY, true);
+            this.rustleBush(bushState, movement.moveX, movement.moveY, true);
           }
           // Detecta SAÍDA (estava dentro, agora fora)
           else if (!inRange && wasInRange) {
-            this.rustleBush(bushState, moveX, moveY, false);
+            this.rustleBush(bushState, movement.moveX, movement.moveY, false);
           }
 
           bushState.wasInRange = inRange;
@@ -1739,7 +1750,5 @@ export class TerrainScene extends Phaser.Scene {
       }
     }
 
-    // ── 6. ATUALIZAÇÃO DO MINIMAPA ──────────────────────────────────────────
-    this.updateMinimap(time);
   }
 }

@@ -1,0 +1,150 @@
+{
+  "schema": "blackclover.player-motion-layers.v1",
+  "atlas": "player-lower-body.png",
+  "frameSize": [
+    36,
+    72
+  ],
+  "directionCount": 8,
+  "movementPhases": 9,
+  "directionOrder": [
+    "south",
+    "south-west",
+    "west",
+    "north-west",
+    "north",
+    "north-east",
+    "east",
+    "south-east"
+  ],
+  "groundAnchor": {
+    "x": 18.0,
+    "y": 70
+  },
+  "waistSeam": "attack waistband continues into walking trousers with a two-pixel overlap",
+  "sourceLowerStartYByDirection": {
+    "south": 46,
+    "south-west": 47,
+    "west": 46,
+    "north-west": 45,
+    "north": 47,
+    "north-east": 44,
+    "east": 48,
+    "south-east": 45
+  },
+  "seamOverlapPixels": 2,
+  "waistReferenceRows": {
+    "south": 59,
+    "south-west": 60,
+    "west": 59,
+    "north-west": 58,
+    "north": 60,
+    "north-east": 57,
+    "east": 61,
+    "south-east": 58
+  },
+  "lowerBodyMask": "waist and leg texture preserved; detached side hand/arm fragments removed",
+  "waistCoreCenterByDirection": {
+    "south": 18,
+    "south-west": 17,
+    "west": 17,
+    "north-west": 18,
+    "north": 18,
+    "north-east": 18,
+    "east": 18,
+    "south-east": 19
+  },
+  "walkPhaseHorizontalOffsetsByDirection": {
+    "south": [
+      1,
+      0,
+      0,
+      -1,
+      0,
+      -1,
+      -1,
+      1,
+      1
+    ],
+    "south-west": [
+      2,
+      1,
+      0,
+      1,
+      1,
+      0,
+      0,
+      -1,
+      0
+    ],
+    "west": [
+      1,
+      2,
+      -2,
+      -2,
+      1,
+      0,
+      0,
+      -2,
+      0
+    ],
+    "north-west": [
+      2,
+      0,
+      0,
+      0,
+      1,
+      1,
+      -1,
+      -1,
+      0
+    ],
+    "north": [
+      1,
+      0,
+      0,
+      -1,
+      -1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "north-east": [
+      1,
+      0,
+      0,
+      -1,
+      0,
+      0,
+      0,
+      -1,
+      0
+    ],
+    "east": [
+      0,
+      0,
+      2,
+      1,
+      -1,
+      0,
+      1,
+      1,
+      -1
+    ],
+    "south-east": [
+      0,
+      -1,
+      0,
+      0,
+      -2,
+      1,
+      2,
+      -1,
+      0
+    ]
+  },
+  "walkPhaseAlignment": "upper follows the measured waist core in each locomotion phase; pixel offsets only",
+  "skinAndOutlineRemoved": true,
+  "resampler": "none"
+}

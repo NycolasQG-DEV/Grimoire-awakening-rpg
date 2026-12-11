@@ -1,0 +1,44 @@
+{
+  "schema": "blackclover.punch-animation.v1",
+  "atlas": "punch-directions.png",
+  "frameSize": [
+    100,
+    100
+  ],
+  "frameCount": 8,
+  "directionOrder": [
+    "south",
+    "south-west",
+    "west",
+    "north-west",
+    "north",
+    "north-east",
+    "east",
+    "south-east"
+  ],
+  "groundAnchor": {
+    "x": 50.0,
+    "y": 85
+  },
+  "sourceDurationMs": 200,
+  "gameFrameRate": 12,
+  "sources": {
+    "south": "supplied-gif:Idle_v3_punch_south.gif",
+    "south-west": "supplied-gif:Idle_v3_punch_south-west.gif",
+    "west": "supplied-gif:Idle_v3_punch_west.gif",
+    "north": "supplied-gif:Idle_v3_punch_north.gif",
+    "east": "supplied-gif:Idle_v3_punch_east.gif",
+    "south-east": "supplied-gif:Idle_v3_punch_south-east.gif",
+    "north-west": "temporary-fallback:north",
+    "north-east": "temporary-fallback:north"
+  },
+  "missingGeneratedDirections": [
+    "north-west",
+    "north-east"
+  ],
+  "key": {
+    "color": "#00ff00",
+    "method": "pixel color key",
+    "resampler": "none"
+  }
+}
